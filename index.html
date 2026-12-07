@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>재료 공방 게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning for middle-schoolers: friendly, clear, workshop-proud
+   IDEA a school workshop (목공실): pegboard wall, workbench wood, safety-yellow signage
+   PICTURE each game is its own drawn thing: quest card, conveyor belt with three bins, an illustrated workshop scene
+   COLOUR pegboard brown band, white panels, safety yellow accent; wood / metal / plastic each keep one colour throughout
+   TYPE Black Han Sans for titles + Noto Sans KR for text
+   LAYOUT home: band + 3 game cards (3 cols laptop, wide rows on tablet portrait, stacked on phone); games fill one screen */
+:root{color-scheme:light dark;--bg:light-dark(#f6efe3,#15120e);--panel:light-dark(#fff,#221d17);--ink:light-dark(#1d1a16,#f4ede1);--mute:light-dark(#62594c,#bcb09d);--line:light-dark(#e3d6c1,#3b3229);--peg:light-dark(#c4935e,#4e3822);--pegd:light-dark(#a87645,#3a2918);--yel:#f5b700;--wood:#b5672a;--metal:#4f6b87;--plastic:#d13a72;--ok:light-dark(#1d7f46,#4cc983);--bad:light-dark(#c8321f,#ff7a63);--okbg:light-dark(#e6f5ec,#15301f);--badbg:light-dark(#fdeae6,#3a1a14)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.15;letter-spacing:-.01em;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.peg{background-color:var(--peg);background-image:radial-gradient(circle,var(--pegd) 2.6px,transparent 3px);background-size:22px 22px;color:#1d140a}
+:root[data-theme=dark] .peg{color:#fbefe0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .peg{color:#fbefe0}}
+.top{display:flex;align-items:center;gap:12px;padding:10px max(16px,3vw);border-bottom:4px solid var(--yel)}
+.top b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:22px}
+.top span{font-weight:600;opacity:.85;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.homeb{background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700;min-height:44px;box-shadow:0 2px 0 var(--pegd)}
+main{flex:1;display:flex;flex-direction:column}
+.view{display:none;flex:1;flex-direction:column}
+.view.on{display:flex}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:14px;font-weight:800;background:var(--ink);color:var(--bg);box-shadow:0 3px 0 color-mix(in srgb,var(--ink) 55%,#000)}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.y{background:var(--yel);color:#1d1a16;box-shadow:0 3px 0 #b78700}
+.btn.g{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.wrap{width:100%;max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,32px) max(16px,3vw)}
+/* home */
+.hero{padding:clamp(22px,4vw,44px) max(16px,3vw) clamp(56px,7vw,80px)}
+.hero .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:end;gap:10px 28px}
+.hero h1{font-size:clamp(40px,7vw,64px)}
+.hero p{margin:0;font-weight:600;max-width:34em}
+.cards{max-width:1180px;margin:-48px auto 0;padding:0 max(16px,3vw) 32px;display:grid;gap:18px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.card.feat{grid-column:1/-1}
+@media(min-width:900px){.card.feat{flex-direction:row}.card.feat .art{width:46%;height:auto;min-height:230px;border-bottom:0;border-right:2px solid var(--line)}.card.feat .bd{justify-content:center}.card.feat .btn{align-self:start;min-width:220px}}
+@media(min-width:900px) and (max-width:1099px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:var(--panel);border-radius:22px;border:2px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
+.card .art{background:light-dark(#fbf4e8,#2b241c);border-bottom:2px solid var(--line);height:180px}
+.card .art svg{width:100%;height:100%;display:block}
+.card .bd{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tag{align-self:start;font-size:13px;font-weight:800;border-radius:999px;padding:3px 12px;background:var(--yel);color:#1d1a16}
+.tag.rv{background:light-dark(#e7ecf2,#2d3947);color:var(--ink)}
+.card h2{font-size:28px}
+.card p{margin:0;color:var(--mute)}
+.card .meta{font-size:14px;font-weight:700;color:var(--ink);margin-top:auto;padding-top:6px}
+.card .btn{margin-top:6px}
+.note{max-width:1180px;margin:0 auto;padding:0 max(16px,3vw) 28px;color:var(--mute);font-size:14px}
+@media(min-width:600px) and (max-width:899px){.cards{grid-template-columns:1fr}.card .bd .btn{align-self:start}.card{flex-direction:row}.card .art{width:40%;height:auto;min-height:190px;border-bottom:0;border-right:2px solid var(--line)}}
+@media(max-width:599px){.cards{grid-template-columns:1fr}.card .art{height:140px}}
+/* learn */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.step{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px;font-weight:700;line-height:1.3}
+.step small{display:block;color:var(--mute);font-weight:600}
+.step.now{border-color:var(--yel);box-shadow:0 0 0 2px var(--yel) inset}
+.step.done{background:light-dark(#fff6d8,#3a2f12)}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--yel);transition:width .3s}
+.qc{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,34px);max-width:860px;width:100%;margin:0 auto}
+.qh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.pg{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:14px;border-radius:999px;padding:4px 12px;background:light-dark(#e8f0fb,#1f2d3f);color:light-dark(#1f4f86,#9cc4f5)}
+.qc h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:6px}
+.q{font-size:clamp(19px,2.4vw,23px);font-weight:800;line-height:1.45;margin:6px 0 16px}
+.order-box{background:light-dark(#fff8e6,#2f2716);border:2px dashed var(--yel);border-radius:14px;padding:12px 16px;margin:0 0 14px;font-weight:700}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:640px){.opts{grid-template-columns:1fr}}
+.opt{text-align:left;padding:14px 16px;min-height:60px;border-radius:14px;background:light-dark(#faf6ef,#2a241d);border:2px solid var(--line);font-weight:600;display:flex;gap:12px;align-items:center;line-height:1.4}
+.opt b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:2px solid var(--line);font-size:14px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.x{opacity:.55;text-decoration:line-through;border-color:var(--bad)}
+.opt.o{border-color:var(--ok);background:var(--okbg)}
+.opt.s{border-color:var(--yel);background:light-dark(#fff3c4,#3b3010)}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;padding:14px 16px;border-radius:14px;font-weight:600;line-height:1.5}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+.fb.show{background:light-dark(#eef2f7,#1f2733)}
+.fb p{margin:4px 0 0;color:var(--ink);font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.row .sp{flex:1}
+.look{margin:12px 0 0;padding-left:1.2em}
+.look li{margin:4px 0}
+.inp{display:grid;gap:6px;font-weight:700;margin-top:12px;max-width:360px}
+.inp input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.cert{border:6px double var(--wood);border-radius:18px;padding:clamp(18px,4vw,40px);text-align:center;background:light-dark(#fffdf7,#1f1a14)}
+.cert h2{font-size:clamp(30px,5vw,46px);color:var(--wood)}
+.cert .nm{font-size:clamp(26px,4vw,36px);font-weight:800;margin:14px 0 4px}
+.stamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+@media(max-width:520px){.stamps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stamp{border:3px solid var(--bad);color:var(--bad);border-radius:12px;padding:8px 4px;font-weight:800;transform:rotate(-3deg)}
+.stamp span{display:block;font-size:22px;font-family:"Black Han Sans",sans-serif;font-weight:400}
+/* factory */
+.hud{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-weight:800;margin-bottom:12px}
+.hud .v{font-size:24px;font-variant-numeric:tabular-nums}
+.hud small{display:block;font-size:13px;color:var(--mute);font-weight:700}
+.lives{display:flex;gap:4px}
+.lives i{width:22px;height:22px;border-radius:50%;background:var(--yel);box-shadow:inset 0 0 0 5px #b78700}
+.lives i.off{background:var(--line);box-shadow:none}
+.belt{position:relative;height:clamp(220px,34vh,270px);border-radius:18px;background:#c3ccd4;overflow:hidden;border:2px solid var(--line)}
+.belt .track{position:absolute;left:0;right:0;bottom:18px;height:34px;background:repeating-linear-gradient(90deg,#3b3a38 0 28px,#2b2a28 28px 56px);border-top:4px solid #66625c;border-bottom:4px solid #66625c;animation:mv 1s linear infinite}
+@keyframes mv{to{background-position:56px 0}}
+.belt.stop .track{animation-play-state:paused}
+.belt .end{position:absolute;right:0;top:0;bottom:0;width:14px;background:repeating-linear-gradient(45deg,var(--yel) 0 10px,#1d1a16 10px 20px)}
+.it{position:absolute;left:0;bottom:56px;width:clamp(150px,30%,240px);min-height:96px;background:var(--panel);border:3px solid var(--ink);border-radius:14px;padding:10px 12px;font-weight:800;line-height:1.35;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:opacity .25s, border-color .2s}
+.it small{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}
+.it.act{border-color:var(--yel);box-shadow:0 0 0 4px var(--yel),0 6px 0 rgba(0,0,0,.25)}
+.it.gone{opacity:0}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.bin{border-radius:18px;color:#fff;min-height:clamp(96px,17vh,150px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:clamp(20px,3vw,28px);font-family:"Black Han Sans",sans-serif;box-shadow:0 5px 0 rgba(0,0,0,.3);position:relative}
+.bin svg{width:clamp(40px,7vw,64px);height:auto}
+.bin:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.bin kbd{position:absolute;top:8px;right:10px;font:700 13px "Noto Sans KR",sans-serif;opacity:.8}
+.bin.w{background:var(--wood)}.bin.m{background:var(--metal)}.bin.p{background:var(--plastic)}
+.bin.hit{animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.05)}}
+.sheet{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 70%,transparent);display:none;align-items:center;justify-content:center;padding:12px;z-index:5}
+.sheet.on{display:flex}
+.sheet .in{max-height:100%;overflow:auto;background:var(--panel);border:3px solid var(--bad);border-radius:16px;padding:14px 18px;max-width:560px;width:100%;font-weight:600}
+.sheet h3{font-size:22px;color:var(--bad);margin-bottom:4px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:12px 0}
+.res div{background:light-dark(#faf6ef,#2a241d);border-radius:14px;padding:10px 14px;font-weight:700}
+.res b{display:block;font-size:30px;font-variant-numeric:tabular-nums}
+.miss{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.miss li{border-left:6px solid var(--line);padding:6px 12px;background:light-dark(#faf6ef,#2a241d);border-radius:0 10px 10px 0}
+.miss li.w{border-color:var(--wood)}.miss li.m{border-color:var(--metal)}.miss li.p{border-color:var(--plastic)}
+/* hunt */
+.hunt{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) 320px;align-items:start}
+@media(max-width:899px){.hunt{grid-template-columns:1fr}}
+.scene{position:relative;border-radius:18px;overflow:hidden;border:2px solid var(--line);background:#efe3cf}
+.scene .sc{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.scene svg{display:block;width:100%;height:auto;touch-action:manipulation}
+@media(max-width:599px){.scene svg{width:780px}}
+.swipe{display:none;margin:0;padding:6px 12px;font-size:14px;font-weight:700;background:var(--yel);color:#1d1a16}
+@media(max-width:599px){.swipe{display:block}}
+.toast{position:absolute;left:10px;right:10px;bottom:10px;background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 14px;font-weight:700;border:3px solid var(--ok);display:none;z-index:3}
+.toast.on{display:block}
+.toast.no{border-color:var(--bad)}
+.side{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px}
+.side h3{font-size:22px}
+.hl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;counter-reset:h}
+.hl li{counter-increment:h;display:grid;grid-template-columns:28px 1fr;gap:8px;font-size:15px;padding:6px 0;border-bottom:1px solid var(--line)}
+.hl li::before{content:counter(h);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-weight:800;font-size:13px}
+.hl li.f::before{background:#e3342f;color:#fff}
+.hl li span{color:var(--mute)}
+.hl li.f span{color:var(--ink);font-weight:700}
+.hl li em{display:block;font-style:normal;color:var(--mute);font-weight:500;font-size:14px}
+.hit{cursor:pointer}
+.pulse{animation:pl 0.8s ease-in-out infinite alternate}
+@keyframes pl{to{opacity:.25}}
+.qc.wide{max-width:1080px}
+.ticket{background:light-dark(#fffaf0,#2a241d);border:2px dashed var(--wood);border-radius:16px;padding:14px 18px}
+.ticket small{font-weight:800;color:var(--wood)}
+.ticket ul{margin:8px 0 0;padding-left:1.2em;font-weight:700}
+.opt.mat{border-left-width:10px}.opt.mat b{display:none}
+.opt.mat.w{border-left-color:var(--wood)}.opt.mat.m{border-left-color:var(--metal)}.opt.mat.p{border-left-color:var(--plastic)}
+.tests{display:grid;gap:8px;margin:14px 0 0}
+.test{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;background:light-dark(#faf6ef,#2a241d);border-radius:12px;padding:10px 14px;font-weight:700}
+.test em{font-style:normal;font-weight:800;white-space:nowrap;opacity:0;animation:fin .3s forwards;animation-delay:calc(var(--d)*.5s + .6s)}
+.test.pass em{color:var(--ok)}.test.fail em{color:var(--bad)}.test.skip em{color:var(--mute)}
+.test .tb{grid-column:1/-1;height:8px;border-radius:6px;background:var(--line);overflow:hidden}
+.test .tb i{display:block;height:100%;width:0;background:var(--metal);animation:fill .6s forwards;animation-delay:calc(var(--d)*.5s)}
+.test.pass .tb i{background:var(--ok)}.test.fail .tb i{background:var(--bad)}.test.skip .tb i{background:var(--line)}
+.test p{grid-column:1/-1;margin:0;font-weight:500;opacity:0;animation:fin .3s forwards;animation-delay:calc(var(--d)*.5s + .6s)}
+@keyframes fill{to{width:100%}}@keyframes fin{to{opacity:1}}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.stage{border:2px dashed var(--line);border-radius:12px;min-height:64px;padding:8px;font-weight:800;text-align:center;font-size:15px}
+.stage small{display:block;color:var(--mute);font-size:13px}
+.stage.on{border-style:solid;border-color:var(--yel);background:light-dark(#fff6d8,#3a2f12)}
+.tl-list{display:grid;gap:6px;margin-top:8px;font-weight:600;font-size:14px}
+.tl-list span{display:flex;align-items:center;gap:6px;justify-content:center}
+.tl-list svg{width:28px;height:28px;flex:none}
+.tl-list em{font-style:normal;color:var(--mute);font-weight:500}
+@media(max-width:640px){.flow{grid-template-columns:1fr}.stage{min-height:0;text-align:left}.tl-list span{justify-content:flex-start}}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opt.tl{flex-direction:column;justify-content:center;text-align:center;gap:4px;min-height:104px}
+.opt.tl svg{width:48px;height:48px}
+.dex{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.dx{min-height:44px;border-radius:10px;border:2px dashed var(--line);font-weight:700;font-size:14px;padding:4px 6px;color:var(--mute)}
+.dx.got{border-style:solid;color:#fff}.dx.got.m{background:var(--metal);border-color:var(--metal)}.dx.got.w{background:var(--wood);border-color:var(--wood)}.dx.got.p{background:var(--plastic);border-color:var(--plastic)}
+.dx.now{box-shadow:0 0 0 3px var(--yel)}
+.labg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:760px){.labg{grid-template-columns:1fr}.pot{position:static}}
+@media(max-width:600px){.dex{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sh{margin:14px 0 6px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);font-weight:700;background:light-dark(#faf6ef,#2a241d)}
+.chip.on{background:var(--yel);color:#1d1a16;border-color:#b78700}
+.pot{position:sticky;top:12px;border-radius:20px;padding:16px;background:linear-gradient(#59636e,#3a4148);color:#fff}
+.pot.w{background:linear-gradient(#8a5a2b,#5e3b1c)}
+.pin{min-height:150px;border-radius:14px;background:radial-gradient(circle at 50% 80%,#ff8a1f,#b8430f 70%);display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:8px;padding:14px;font-weight:800;box-shadow:inset 0 -10px 24px rgba(0,0,0,.3)}
+.pot.w .pin{background:repeating-linear-gradient(0deg,#e3b47c 0 14px,#d09a5e 14px 16px)}
+.blob{background:#fff;color:#1d1a16;border-radius:999px;padding:6px 12px;border:3px solid var(--metal)}
+.blob.w{border-color:var(--wood)}.blob.p{border-color:var(--plastic)}
+.pot .btn.g{color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+.pot .fb{background:var(--panel)}
+@media(prefers-reduced-motion:reduce){.test em,.test p,.test .tb i{animation:none;opacity:1;width:100%}}
+.gban{padding:14px max(16px,3vw) 0;border-bottom:4px solid var(--yel)}
+.gban .in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 280px;align-items:end;gap:18px}
+.gban h1{font-size:clamp(28px,4.2vw,42px)}
+.gban p{margin:4px 0 14px;font-weight:600}
+.gart{height:118px;border-radius:14px 14px 0 0;overflow:hidden;box-shadow:0 0 0 3px rgba(40,25,10,.35)}
+.gart svg,.card .art svg{width:100%;height:100%;display:block}
+@media(max-width:600px){.gban .in{grid-template-columns:minmax(0,1fr) 112px;gap:10px}.gart{height:78px}.gban p{font-size:14px;margin-bottom:10px}}
+@media(max-height:820px) and (min-width:601px){.gart{height:92px}.gban p{margin-bottom:10px}}
+.fbg{position:absolute;inset:0}.fbg svg{width:100%;height:100%;display:block}
+.belt .track{bottom:30px;height:30px;background:repeating-linear-gradient(90deg,#3b3a38 0 26px,#2a2927 26px 29px);border-top:4px solid #8a857d;border-bottom:3px solid #1d1c1a}
+.belt .rollers{position:absolute;left:0;right:0;bottom:0;height:30px;background:radial-gradient(circle,#d5dce3 0 5px,#6f7b87 6px 9px,transparent 10px) 0 2px/29px 22px repeat-x,linear-gradient(#59636e,#2f353b)}
+.it{bottom:62px;background:linear-gradient(#dcae72,#c4904f);border:2px solid #8a5a2b;border-radius:8px;padding:16px 10px 10px;color:#1d1a16;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.it::before{content:"";position:absolute;left:40%;top:0;width:20%;height:100%;background:rgba(255,255,255,.2)}
+.it .lb{position:relative;display:block;background:#fffdf7;border-radius:6px;padding:8px 10px;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.it small{color:#6b5a44}
+.it.act{border-color:#8a5a2b;box-shadow:0 0 0 4px var(--yel),0 8px 0 rgba(0,0,0,.25)}
+.bin{border:3px solid rgba(0,0,0,.25);text-shadow:0 2px 0 rgba(0,0,0,.35);overflow:hidden}
+.bin.w{background:repeating-linear-gradient(180deg,#c47a3a 0 24px,#9d5b26 24px 28px)}
+.bin.m{background:radial-gradient(circle at 14px 14px,#dfe6ec 3px,transparent 4px),radial-gradient(circle at calc(100% - 14px) 14px,#dfe6ec 3px,transparent 4px),radial-gradient(circle at 14px calc(100% - 14px),#dfe6ec 3px,transparent 4px),radial-gradient(circle at calc(100% - 14px) calc(100% - 14px),#dfe6ec 3px,transparent 4px),linear-gradient(135deg,#8aa2ba,#4f6b87 45%,#3a5268)}
+.bin.p{background:linear-gradient(160deg,#f06a9d,#d13a72 55%,#a3245a)}
+.bin.p::after{content:"";position:absolute;left:10%;top:8px;width:30%;height:40%;border-radius:50%;background:rgba(255,255,255,.22)}
+.bin kbd{background:rgba(0,0,0,.25);border-radius:6px;padding:0 6px;text-shadow:none}
+.rxt{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center}
+.rxt .pic{width:96px;height:96px;background:light-dark(#fff,#1f1a14);border-radius:16px;border:2px solid var(--line);padding:6px}
+@media(max-width:480px){.rxt{grid-template-columns:64px minmax(0,1fr)}.rxt .pic{width:64px;height:64px}}
+.pvis{background:radial-gradient(circle at 50% 100%,rgba(255,138,31,.35),transparent 70%);border-radius:14px;margin-bottom:10px}
+.pvis svg{display:block;width:100%;height:auto;max-height:150px}
+.pin,.pot.w .pin{min-height:70px;background:rgba(0,0,0,.28);box-shadow:inset 0 2px 8px rgba(0,0,0,.35)}
+.step{display:flex;gap:8px;align-items:center}
+.chi{width:22px;height:22px;flex:none;color:var(--wood)}
+.chhead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.chbig{width:52px;height:52px;border-radius:14px;background:var(--yel);display:grid;place-items:center;flex:none;box-shadow:0 3px 0 #b78700}
+.chbig .chi{width:30px;height:30px;color:#1d1a16}
+.qc{box-shadow:0 10px 0 -4px var(--line);position:relative}
+.cert{position:relative;background-image:radial-gradient(circle at 0 0,var(--yel) 0 22px,transparent 23px),radial-gradient(circle at 100% 0,var(--yel) 0 22px,transparent 23px),radial-gradient(circle at 0 100%,var(--yel) 0 22px,transparent 23px),radial-gradient(circle at 100% 100%,var(--yel) 0 22px,transparent 23px)}
+.seal{position:absolute;right:18px;bottom:14px;width:clamp(64px,12vw,96px);transform:rotate(-12deg);opacity:.92}
+.flow .stage{position:relative}
+@media(min-width:641px){.flow .stage:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;transform:translateY(-50%);border:6px solid transparent;border-left:7px solid var(--wood);z-index:1}}
+@media(prefers-reduced-motion:reduce){.belt .track,.pulse,.bin.hit{animation:none}}
+</style>
+</head>
+<body>
+<header class="top peg">
+  <b>재료 공방</b>
+  <span id="where">5-1. 재료의 특성과 가공</span>
+  <button class="homeb" id="homeBtn" hidden>처음 화면</button>
+</header>
+<main>
+<section class="view" id="v-home">
+  <div class="hero peg">
+    <div class="in">
+      <h1>재료 공방</h1>
+      <p>교과서 Ⅴ단원 1. 재료의 특성과 가공(176~183쪽)을 게임으로 익혀요. 1단계로 먼저 배우고, 복습 게임으로 다져요.</p>
+    </div>
+  </div>
+  <div class="cards">
+    <article class="card feat">
+      <div class="art" data-art="learn"></div>
+      <div class="bd">
+        <span class="tag">1단계 · 개인 학습</span>
+        <h2>재료 공방 견습생</h2>
+        <p>교과서를 펼쳐 놓고 4개 장, 17문제의 의뢰를 해결해요. 틀리면 몇 쪽을 다시 볼지 알려 줘요. 끝나면 수료증!</p>
+        <div class="meta" id="m-learn">약 20분 · 교과서 176~183쪽</div>
+        <button class="btn y" data-go="learn">시작하기</button>
+      </div>
+    </article>
+    <article class="card">
+      <div class="art" data-art="factory"></div>
+      <div class="bd">
+        <span class="tag rv">복습 게임 · 1분</span>
+        <h2>재료 분류 공장</h2>
+        <p>컨베이어 벨트에 실려 오는 성질과 제품을 목재·금속·플라스틱 통으로 분류해요. 맞힐수록 벨트가 빨라져요.</p>
+        <div class="meta" id="m-factory">최고 점수 없음</div>
+        <button class="btn" data-go="factory">시작하기</button>
+      </div>
+    </article>
+    <article class="card">
+      <div class="art" data-art="hunt"></div>
+      <div class="bd">
+        <span class="tag rv">복습 게임 · 3분</span>
+        <h2>안전 가공 숨은그림찾기</h2>
+        <p>실습실 그림 속에 숨은 위험한 행동 7가지를 찾아 터치해요. 찾을 때마다 교과서의 안전 수칙을 알려 줘요.</p>
+        <div class="meta" id="m-hunt">최고 기록 없음</div>
+        <button class="btn" data-go="hunt">시작하기</button>
+      </div>
+    </article>
+    <article class="card">
+      <div class="art" data-art="rx"></div>
+      <div class="bd"><span class="tag rv">복습 게임 · 5분</span><h2>재료 처방전</h2><p>손님 주문서의 조건을 읽고 재료를 골라요. 고른 재료로 만든 제품이 검사를 통과하는지 확인하고, 왜 그런지 배워요.</p><div class="meta" id="m-rx">최고 기록 없음</div><button class="btn" data-go="rx">시작하기</button></div>
+    </article>
+    <article class="card">
+      <div class="art" data-art="tool"></div>
+      <div class="bd"><span class="tag rv">복습 게임 · 4분</span><h2>공구 순서 퍼즐</h2><p>생활용품 제작 순서를 맞추고, 마름질·조립·마감 작업마다 알맞은 공구를 골라 우리 반 제작 순서도를 완성해요.</p><div class="meta" id="m-tool">최고 기록 없음</div><button class="btn" data-go="tool">시작하기</button></div>
+    </article>
+  </div>
+  <p class="note">문제와 설명은 미래엔 중학교 기술·가정① 교과서 Ⅴ-1 단원(176~183쪽)을 바탕으로 만들었어요. 공구 순서 퍼즐은 197·200~201쪽을 함께 써요. 기록은 이 기기의 브라우저에만 저장돼요.</p>
+</section>
+
+<section class="view" id="v-learn"><div class="gban peg"><div class="in"><div><h1>재료 공방 견습생</h1><p>교과서를 펼쳐 놓고 의뢰를 해결하는 1단계 학습이에요. 4장, 17문제.</p></div><div class="gart" data-art="learn"></div></div></div><div class="wrap">
+  <div class="steps" id="steps"></div>
+  <div class="bar"><i id="lbar"></i></div>
+  <div class="qc" id="qc"></div>
+</div></section>
+
+<section class="view" id="v-factory"><div class="gban peg"><div class="in"><div><h1>재료 분류 공장</h1><p>벨트 위 상자를 목재·금속·플라스틱 통에 넣어요. 60초, 기회 3번.</p></div><div class="gart" data-art="factory"></div></div></div><div class="wrap">
+  <div class="hud">
+    <div><small>점수</small><span class="v" id="fScore">0</span></div>
+    <div><small>연속 정답</small><span class="v" id="fCombo">0</span></div>
+    <div><small>남은 시간</small><span class="v" id="fTime">60</span></div>
+    <div><small>기회</small><div class="lives" id="fLives"></div></div>
+  </div>
+  <div class="belt stop" id="belt">
+    <div class="fbg"><svg viewBox="0 0 800 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="fbw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e8ec"/><stop offset="1" stop-color="#c3ccd4"/></linearGradient></defs><rect width="800" height="260" fill="url(#fbw)"/><rect x="30" y="20" width="140" height="80" rx="4" fill="#f2f9fd" stroke="#9aa5b1" stroke-width="4"/><path d="M100 20v80M30 60h140" stroke="#9aa5b1" stroke-width="3"/><path d="M40 90l40-60" stroke="#fff" stroke-width="6" opacity=".7"/><rect x="220" y="20" width="140" height="80" rx="4" fill="#f2f9fd" stroke="#9aa5b1" stroke-width="4"/><path d="M290 20v80M220 60h140" stroke="#9aa5b1" stroke-width="3"/><path d="M230 90l40-60" stroke="#fff" stroke-width="6" opacity=".7"/><rect x="410" y="20" width="140" height="80" rx="4" fill="#f2f9fd" stroke="#9aa5b1" stroke-width="4"/><path d="M480 20v80M410 60h140" stroke="#9aa5b1" stroke-width="3"/><path d="M420 90l40-60" stroke="#fff" stroke-width="6" opacity=".7"/><rect x="600" y="20" width="140" height="80" rx="4" fill="#f2f9fd" stroke="#9aa5b1" stroke-width="4"/><path d="M670 20v80M600 60h140" stroke="#9aa5b1" stroke-width="3"/><path d="M610 90l40-60" stroke="#fff" stroke-width="6" opacity=".7"/><path d="M0 118h800" stroke="#8d98a4" stroke-width="10"/><path d="M0 116h800" stroke="#d5dce3" stroke-width="3"/><path d="M60 0v12" stroke="#59636e" stroke-width="3"/><path d="M40 12h40l-6 10h-28z" fill="#3a4148"/><ellipse cx="60" cy="24" rx="18" ry="4" fill="#fff6c8"/><path d="M260 0v12" stroke="#59636e" stroke-width="3"/><path d="M240 12h40l-6 10h-28z" fill="#3a4148"/><ellipse cx="260" cy="24" rx="18" ry="4" fill="#fff6c8"/><path d="M460 0v12" stroke="#59636e" stroke-width="3"/><path d="M440 12h40l-6 10h-28z" fill="#3a4148"/><ellipse cx="460" cy="24" rx="18" ry="4" fill="#fff6c8"/><path d="M660 0v12" stroke="#59636e" stroke-width="3"/><path d="M640 12h40l-6 10h-28z" fill="#3a4148"/><ellipse cx="660" cy="24" rx="18" ry="4" fill="#fff6c8"/></svg></div><div class="track"></div><div class="rollers"></div><div class="end"></div>
+    <div class="sheet" id="fSheet"><div class="in" id="fSheetIn"></div></div>
+  </div>
+  <div class="bins">
+    <button class="bin w" data-b="w"><kbd>1</kbd><svg viewBox="0 0 60 40"><rect x="4" y="8" width="52" height="24" rx="4" fill="#e3a46a"/><path d="M8 16q20 -6 44 0M8 24q20 6 44 0" stroke="#8a4a1a" stroke-width="2.5" fill="none"/></svg>목재</button>
+    <button class="bin m" data-b="m"><kbd>2</kbd><svg viewBox="0 0 60 40"><path d="M10 32l8 -22h24l8 22z" fill="#c4d0dc"/><path d="M18 10h24l3 8H15z" fill="#eef3f7"/></svg>금속</button>
+    <button class="bin p" data-b="p"><kbd>3</kbd><svg viewBox="0 0 60 40"><rect x="24" y="2" width="12" height="6" rx="2" fill="#fff"/><path d="M22 10h16q6 6 6 14v12H16V24q0-8 6-14z" fill="#ffd0e1"/></svg>플라스틱</button>
+  </div>
+  <div id="fPanel"></div>
+</div></section>
+
+<section class="view" id="v-hunt"><div class="gban peg"><div class="in"><div><h1>안전 가공 숨은그림찾기</h1><p>실습실 속 위험한 행동 7가지를 찾아 터치해요. (183쪽)</p></div><div class="gart" data-art="hunt"></div></div></div><div class="wrap">
+  <div class="hunt">
+    <div class="scene"><p class="swipe">그림을 옆으로 밀어 실습실 전체를 살펴보세요.</p><div class="sc" id="sc"></div><div class="toast" id="toast"></div></div>
+    <aside class="side">
+      <h3>위험 요소 <span id="hCount">0</span>/7</h3>
+      <div class="hud" style="margin:8px 0 0">
+        <div><small>걸린 시간</small><span class="v" id="hTime">0:00</span></div>
+        <div><small>헛터치</small><span class="v" id="hMiss">0</span></div>
+      </div>
+      <p style="margin:8px 0 0;color:var(--mute)">교과서 183쪽 '공구의 안전한 사용 방법'을 떠올리며 위험한 행동을 터치하세요.</p>
+      <ol class="hl" id="hList"></ol>
+      <div class="row"><button class="btn g" id="hHint">힌트 (3)</button><button class="btn g" id="hReset">다시 하기</button></div>
+      <div id="hDone"></div>
+    </aside>
+  </div>
+</div></section>
+<section class="view" id="v-rx"><div class="gban peg"><div class="in"><div><h1>재료 처방전</h1><p>주문 조건에 맞는 재료를 골라 품질 검사를 통과시켜요. (177~179쪽)</p></div><div class="gart" data-art="rx"></div></div></div><div class="wrap"><div class="qc" id="rx"></div></div></section>
+<section class="view" id="v-tool"><div class="gban peg"><div class="in"><div><h1>공구 순서 퍼즐</h1><p>제작 순서를 맞추고 작업마다 알맞은 공구를 골라요. (197, 200~201쪽)</p></div><div class="gart" data-art="tool"></div></div></div><div class="wrap"><div class="qc" id="tool"></div></div></section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const store={get(k,d){try{const v=localStorage.getItem('jg-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('jg-'+k,JSON.stringify(v))}catch(e){}}};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const book='<svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 2q3.5-1.5 7 0q3.5-1.5 7 0v10q-3.5-1.5-7 0q-3.5-1.5-7 0z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 2v10" stroke="currentColor" stroke-width="1.6"/></svg>';
+
+/* ---------- 1단계 데이터 ---------- */
+const CH=[
+{t:'재료 감별',pages:'176쪽',look:['[재료의 특성과 관련된 용어 알기] 상자','강도와 경도, 전성과 연성의 차이','열·전기를 전달하는 성질과 전달하지 않는 성질'],qs:[
+ {q:'금을 망치로 두드리면 얇고 넓게 퍼져 금박이 돼요. 이 성질은 무엇일까요?',o:['전성','연성','경도','강도'],a:0,p:'176쪽',h:'"누르면" 어떻게 되는 성질인지 찾아보세요.',e:'전성은 누르면 얇고 넓게 퍼지는 성질이에요.'},
+ {q:'구리를 잡아당겨 가늘고 긴 구리선을 만들어요. 이때 이용하는 성질은?',o:['연성','전성','단열성','경도'],a:0,p:'176쪽',h:'"잡아당기면" 어떻게 되는 성질인지 찾아보세요.',e:'연성은 잡아당기면 길게 늘어나는 성질이에요.'},
+ {q:'물체의 "단단한 정도"를 뜻하는 용어는?',o:['강도','경도','연성','절연성'],a:1,p:'176쪽',h:'강도와 경도의 뜻을 비교해 보세요.',e:'경도는 물체의 단단한 정도, 강도는 물체의 강한 정도예요.'},
+ {q:'냄비 손잡이는 뜨거운 열이 손으로 전해지지 않아야 해요. 손잡이 재료에 필요한 성질은?',o:['열 전도성','단열성','전기 전도성','절연성'],a:1,p:'176쪽',h:'"열"에 관한 성질 중 전달하지 "않는" 성질을 찾아보세요.',e:'단열성은 열을 전달하지 않는 성질이에요. 열 전도성은 그 반대예요.'},
+ {q:'전선 겉을 감싼 피복은 전기가 밖으로 통하지 않아야 해요. 피복에 필요한 성질은?',o:['전기 전도성','열 전도성','절연성','전성'],a:2,p:'176쪽',h:'"전기"에 관한 성질 중 전달하지 "않는" 성질을 찾아보세요.',e:'절연성은 전기를 전달하지 않는 성질이에요.'}]},
+{t:'재료 도감',pages:'177~179쪽',look:['177쪽 [Ⅴ-1] 목재·금속·플라스틱의 기본 특성','178쪽 목재 가공재 4가지','179쪽 합금(청동, 황동, 두랄루민 등)의 재료 조합'],qs:[
+ {q:'다음 중 목재의 특성이 아닌 것은?',o:['무늬가 아름답고 따뜻한 느낌을 준다.','수분에 의해 썩기 쉽다.','나뭇결에 따라 강도가 다르다.','고유의 색과 광택이 있다.'],a:3,p:'177쪽',h:'목재 사진 주변의 말풍선과 금속 사진 주변의 말풍선을 비교해 보세요.',e:'고유의 색과 광택은 금속의 특성이에요.'},
+ {q:'열을 가할 때마다 녹아서 유동성이 생기는 플라스틱은?',o:['열가소성 플라스틱','열경화성 플라스틱','탄소강','집성목'],a:0,p:'177쪽',h:'플라스틱 설명 아래 두 가지 종류를 비교해 보세요.',e:'열가소성 플라스틱은 열을 가할 때마다 녹아요. 열경화성 플라스틱은 한 번 굳으면 다시 녹지 않아요. 열가소성 플라스틱은 녹여서 재생할 수 있어 분리 배출이 중요해요(178쪽).'},
+ {q:'얇은 원목 단판을 나뭇결이 서로 직각이 되도록 홀수 겹으로 붙여 만든 가공재는?',o:['합판','집성목','중밀도 섬유판(MDF)','파티클 보드(PB)'],a:0,p:'178쪽',h:'[Ⅴ-2] 목재 가공재 네 가지의 만드는 방법을 비교해 보세요.',e:'합판은 수축과 변형이 작고, 넓은 판과 곡면을 만들 수 있어요.'},
+ {q:'구리에 주석을 섞은 합금으로, 경도가 높고 마모에 강해 동전이나 동상에 쓰이는 것은?',o:['청동','황동','두랄루민','스테인리스강'],a:0,p:'179쪽',h:'비철 금속의 구리 합금 두 가지를 비교해 보세요.',e:'청동은 구리＋주석, 황동은 구리＋아연이에요. 황동은 색이 아름답고 가공성이 좋아 악기나 파이프에 쓰여요.'}]},
+{t:'손님 주문',pages:'178~179쪽',look:['[Ⅴ-2] 표에서 각 재료가 "~에 이용된다" 부분','그 재료가 왜 그 용도에 맞는지(특성)'],qs:[
+ {q:'주문서: "전기가 잘 통하는 전선을 만들고 싶어요." 알맞은 재료와 이유는?',o:['구리: 전기와 열이 잘 통하고 전성과 연성이 뛰어나서','주철: 압축에 강하고 잘 휘거나 늘어나지 않아서','폴리염화비닐(PVC): 평소에 안정적이어서','집성목: 뒤틀림과 갈라짐이 적어서'],a:0,p:'179쪽',h:'비철 금속 중 "전선 등에 이용된다"라고 쓰인 재료를 찾아보세요.',e:'구리는 전기와 열이 잘 통하고 녹이 잘 슬지 않으며, 전성과 연성이 뛰어나 가공성이 좋아 전선에 쓰여요.'},
+ {q:'주문서: "가볍고 튼튼한 등산 장비가 필요해요." 알맞은 재료와 이유는?',o:['순철: 재질이 연하고 전기가 잘 통해서','두랄루민: 가볍고 강도가 뛰어나서','폴리스티렌(PS): 열을 잘 차단해서','청동: 동상을 만들 수 있어서'],a:1,p:'179쪽',h:'알루미늄 합금을 찾아보세요.',e:'두랄루민(알루미늄＋구리＋마그네슘)은 가볍고 강도가 뛰어나 비행기·자동차 부품, 등산 장비에 쓰여요.'},
+ {q:'주문서: "전자레인지에 데워 먹을 도시락 통을 만들어 주세요." 알맞은 재료와 이유는?',o:['폴리스티렌(PS): 가볍고 가공하기 쉬워서','폴리에틸렌 테레프탈레이트(PET): 투명하고 가벼워서','폴리프로필렌(PP): 고온에서 잘 변형되지 않고 유해 물질이 발생하지 않아서','페놀 수지: 전기 절연성이 우수해서'],a:2,p:'178쪽',h:'열가소성 플라스틱 중 "도시락"에 이용되는 것과 가열할 때의 특징을 보세요.',e:'PP는 고온에서 잘 변형되지 않고 유해 물질이 발생하지 않아 밀폐 용기, 도시락, 컵에 쓰여요. PS와 PVC는 가열하면 유해 물질이 나와요.'},
+ {q:'주문서: "음악실 벽에 붙일, 소리를 잘 흡수하는 판재가 필요해요." 알맞은 재료와 이유는?',o:['합판: 넓은 판과 곡면을 만들 수 있어서','파티클 보드(PB): 강도가 균일하고 소리를 잘 흡수해서','스테인리스강: 녹이 잘 슬지 않아서','PET: 투명하고 가벼워서'],a:1,p:'178쪽',h:'목재 가공재 중 "방음 효과"가 쓰인 것을 찾아보세요.',e:'파티클 보드는 잘게 부순 나뭇조각을 뭉쳐 만들어 강도가 균일하고 소리를 잘 흡수해 방음 효과가 높아요.'}]},
+{t:'안전 가공',pages:'182~183쪽',look:['182쪽 [Ⅴ-4] 수공구, 전동 공구, 보호 장구','183쪽 [Ⅴ-5] 톱, 전동 드릴, 접착제, 글루 건의 안전한 사용 방법'],qs:[
+ {q:'톱질하기 전, 재료를 작업대에 단단히 고정할 때 쓰는 공구는?',o:['클램프','스패너','송곳','전동 사포'],a:0,p:'182쪽',h:'[Ⅴ-4] 수공구에서 "고정할 때 사용한다"를 찾아보세요.',e:'클램프는 재료를 고정할 때 사용해요. 스패너는 볼트·너트를 조이고, 송곳은 구멍을 뚫고, 전동 사포는 표면을 다듬어요.'},
+ {type:'order',q:'톱으로 목재를 자르는 순서대로 눌러 보세요.',o:['재료의 종류에 따라 알맞은 톱니를 선택한다.','재료를 안정적으로 고정한다.','먼저 톱길을 낸다.','톱길에 따라 톱질을 한다.'],p:'183쪽',h:'183쪽 "톱" 사용 방법을 위에서부터 읽어 보세요.',e:'톱니 선택 → 재료 고정 → 톱길 내기 → 톱길 따라 톱질. 이때 재료를 잡은 손이 톱날 쪽에 있지 않게 주의해요.'},
+ {q:'전동 드릴을 사용할 때 잘못된 행동은?',o:['회전하는 드릴에 소매가 말려 들어가지 않게 주의한다.','면장갑을 끼고 작업한다.','사용한 드릴 비트는 식을 때까지 손으로 잡지 않는다.','드릴 방향을 다른 사람이나 손으로 향하지 않는다.'],a:1,p:'183쪽',h:'전동 드릴 안전 수칙에서 "장갑"에 관한 내용을 찾아보세요.',e:'면장갑 대신 반드시 안전 장갑을 착용하고 작업해요.'},
+ {q:'글루 건을 바르게 사용한 것은?',o:['예열이 되었는지 노즐을 손으로 만져 본다.','쉬지 않고 30분 넘게 계속 사용한다.','사용한 뒤에는 노즐이 완전히 식은 후에 정리한다.','열가소성 플라스틱 재료를 붙일 때 사용한다.'],a:2,p:'183쪽',h:'183쪽 글루 건 사용 방법 다섯 줄을 하나씩 비교해 보세요.',e:'예열 중 노즐을 만지지 않고, 연속 20분 이상 쓰지 않으며, 열가소성 플라스틱 재료에는 쓰지 않아요. 사용 후 노즐이 완전히 식으면 정리해요.'}]}
+];
+const CHI=['<circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>', '<path d="M2 5q5-2 10 0q5-2 10 0v14q-5-2-10 0q-5-2-10 0z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 5v14" stroke="currentColor" stroke-width="2"/>', '<path d="M4 3h16v18l-3-2-2 2-3-2-3 2-2-2-3 2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9h8M8 13h6" stroke="currentColor" stroke-width="2"/>', '<path d="M1 11h22" stroke="currentColor" stroke-width="2"/><rect x="3" y="6" width="18" height="10" rx="5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 6v10" stroke="currentColor" stroke-width="2"/>'];
+const chi=i=>`<svg class="chi" viewBox="0 0 24 24" aria-hidden="true">${CHI[i]}</svg>`;
+const TOTALQ=CH.reduce((s,c)=>s+c.qs.length,0);
+
+/* ---------- 그림 모음 ---------- */
+const SV=(b,vb)=>`<svg viewBox="${vb||'0 0 320 180'}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${b}</svg>`;
+const G=(id,a,b,v)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${v?0:1}" y2="${v?1:0}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const pegs=(x,y,w,h,c)=>{let s='';for(let i=x+8;i<x+w;i+=16)for(let j=y+8;j<y+h;j+=16)s+=`<circle cx="${i}" cy="${j}" r="2" fill="${c}"/>`;return s};
+const desk=(y,id)=>`<rect y="${y}" width="320" height="${180-y}" fill="url(#${id})"/><path d="M0 ${y}h320" stroke="#f0c48c" stroke-width="3"/>${[14,30,46].map(k=>`<path d="M0 ${y+k}q80-6 160 0t160 0" stroke="#8d5a2b" stroke-width="1.4" fill="none" opacity=".45"/>`).join('')}`;
+const ART={
+learn:()=>SV(`<defs>${G('lw','#f6e9d2','#ead6b4',1)}${G('ld','#c88a4f','#a96c35',1)}${G('lp','#ffffff','#efe9dd')}</defs>
+<rect width="320" height="180" fill="url(#lw)"/><rect x="0" y="0" width="320" height="104" fill="#c99a66"/>${pegs(0,0,320,104,'#a87645')}
+<g transform="translate(232 14)"><path d="M14 0l12 26h-24z" fill="#d8352a"/><path d="M34 0l-12 26h24z" fill="#2f6fb0"/><circle cx="24" cy="44" r="22" fill="#f5b700" stroke="#b78700" stroke-width="4"/><circle cx="24" cy="44" r="14" fill="none" stroke="#fff3b0" stroke-width="2"/><path d="M24 34l3 7h7l-6 5 2 7-6-4-6 4 2-7-6-5h7z" fill="#fff"/></g>
+${desk(118,'ld')}
+<ellipse cx="150" cy="160" rx="118" ry="10" fill="#000" opacity=".18"/>
+<path d="M150 66L44 54L36 150L150 160z" fill="url(#lp)" stroke="#b5672a" stroke-width="3" stroke-linejoin="round"/><path d="M150 66L256 54L264 150L150 160z" fill="url(#lp)" stroke="#b5672a" stroke-width="3" stroke-linejoin="round"/><path d="M150 66V160" stroke="#9a5a26" stroke-width="3"/><path d="M150 66V160" stroke="#000" stroke-width="10" opacity=".06"/>
+<g transform="translate(78 92)"><circle r="24" fill="#d9a265"/>${[18,12,6].map(r=>`<circle r="${r}" fill="none" stroke="#a86f38" stroke-width="2"/>`).join('')}<path d="M0 0l20-14" stroke="#7a4417" stroke-width="2"/></g>
+<path d="M60 128h66M60 138h50" stroke="#cbbfa9" stroke-width="4" stroke-linecap="round"/>
+<g transform="translate(176 76)"><rect x="0" y="10" width="30" height="34" rx="3" fill="#8fa3b8"/><ellipse cx="15" cy="10" rx="15" ry="5" fill="#d5dfe9"/><ellipse cx="15" cy="10" rx="6" ry="2" fill="#6f8399"/><rect x="34" y="14" width="26" height="30" rx="3" fill="#7a8fa5"/><ellipse cx="47" cy="14" rx="13" ry="4.5" fill="#cbd6e0"/></g>
+${[[184,132,'#d13a72'],[198,128,'#f5b700'],[212,134,'#2f9e8f'],[226,128,'#3d7cc9'],[240,134,'#e0544a'],[205,142,'#7b5ea7']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="6" fill="${c}"/><circle cx="${x-2}" cy="${y-2}" r="2" fill="#fff" opacity=".6"/>`).join('')}
+<g transform="translate(232 108) rotate(-20)"><circle r="26" fill="#cfeaf8" opacity=".55" stroke="#1d1a16" stroke-width="7"/><path d="M-12-10q6-8 16-6" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="24" y="-6" width="40" height="12" rx="6" fill="#1d1a16" transform="rotate(40)"/></g>
+<g transform="translate(40 168) rotate(-12)"><rect width="78" height="10" fill="#f5b700"/><rect x="66" width="12" height="10" fill="#f19a9a"/><path d="M0 0l-12 5 12 5z" fill="#e3c08f"/><path d="M-12 5l4-1.6v3.2z" fill="#3a302a"/></g>`),
+factory:()=>SV(`<defs>${G('fw','#d9dfe5','#b8c2cc',1)}${G('fb','#3b3a38','#262523',1)}${G('fl','#e8ecef','#b9c3cc')}</defs>
+<rect width="320" height="180" fill="url(#fw)"/>${[0,1,2,3].map(i=>`<rect x="${14+i*78}" y="12" width="64" height="44" rx="3" fill="#eaf6fd" stroke="#8d98a4" stroke-width="3"/><path d="M${46+i*78} 12v44M${14+i*78} 34h64" stroke="#8d98a4" stroke-width="2"/>`).join('')}
+<path d="M0 66h320" stroke="#8d98a4" stroke-width="8"/><path d="M0 66h320" stroke="#c3ccd5" stroke-width="3"/>
+<rect x="0" y="96" width="320" height="16" fill="url(#fb)"/>${Array.from({length:12},(_,i)=>`<circle cx="${12+i*27}" cy="116" r="7" fill="#8d98a4" stroke="#59636e" stroke-width="2"/>`).join('')}<rect x="0" y="122" width="320" height="6" fill="#59636e"/>
+<g transform="translate(40 66)"><rect width="56" height="30" rx="4" fill="#c9965a"/><rect y="0" width="56" height="6" fill="#e3b47c"/><rect x="8" y="10" width="40" height="14" fill="#fff"/><path d="M12 15h26M12 20h18" stroke="#9aa5b1" stroke-width="2"/></g>
+<g transform="translate(150 62)"><rect width="56" height="34" rx="4" fill="#c9965a" stroke="#f5b700" stroke-width="4"/><rect x="8" y="10" width="40" height="16" fill="#fff"/><path d="M12 16h28M12 21h20" stroke="#9aa5b1" stroke-width="2"/></g>
+<rect x="300" y="60" width="20" height="68" fill="#f5b700"/>${[0,1,2,3,4].map(i=>`<path d="M300 ${64+i*14}l20-10" stroke="#1d1a16" stroke-width="6"/>`).join('')}
+${[['#b5672a','#8a4a1a',22],['#5f7c99','#3b5570',122],['#d13a72','#a3245a',222]].map(([a,b,x],i)=>`<g transform="translate(${x} 134)"><path d="M0 0h76l-6 46h-64z" fill="${a}"/><path d="M0 0h76v8h-76z" fill="${b}"/>${i===0?[16,28,40].map(y=>`<path d="M4 ${y}h68" stroke="${b}" stroke-width="2"/>`).join(''):i===1?[10,66].map(xx=>`<circle cx="${xx}" cy="18" r="2.5" fill="#cbd6e0"/><circle cx="${xx}" cy="38" r="2.5" fill="#cbd6e0"/>`).join(''):`<path d="M10 14q4 20 0 28" stroke="#fff" stroke-width="4" opacity=".35" fill="none" stroke-linecap="round"/>`}</g>`).join('')}`),
+hunt:()=>SV(`<defs>${G('hw','#f6ecdb','#e9dbc2',1)}${G('hf','#c99b66','#dcb07c',1)}</defs>
+<rect width="320" height="180" fill="url(#hw)"/><rect x="0" y="112" width="320" height="68" fill="url(#hf)"/><rect y="108" width="320" height="6" fill="#8f6538"/>
+<rect x="16" y="14" width="96" height="62" rx="5" fill="#c4935e"/>${pegs(16,14,96,62,'#9e7243')}<path d="M26 32h52v8H26z" fill="#d5dce3"/><rect x="80" y="30" width="18" height="12" rx="4" fill="#a8672e"/><path d="M88 46v24" stroke="#59636e" stroke-width="5"/>
+<path d="M30 104h146l-6 -14H36z" fill="#d9a265"/><rect x="28" y="104" width="150" height="10" fill="#a86f38"/><rect x="34" y="114" width="10" height="52" fill="#7e5129"/><rect x="160" y="114" width="10" height="52" fill="#7e5129"/>
+<g transform="translate(84 56)"><path d="M-22 34q0-20 22-20q22 0 22 20v14h-44z" fill="#3d7cc9"/><circle cx="0" cy="0" r="16" fill="#f3c9a4"/><path d="M-17 0q-2-20 17-20q19 0 17 20q-4-8-17-8q-13 0-17 8z" fill="#2a1f17"/><circle cx="-5" cy="2" r="2" fill="#222"/><circle cx="5" cy="2" r="2" fill="#222"/><circle cx="-14" cy="38" r="7" fill="#f7f6ef" stroke="#b0ada3" stroke-width="1.5"/><circle cx="16" cy="38" r="7" fill="#f7f6ef" stroke="#b0ada3" stroke-width="1.5"/></g>
+<g transform="translate(96 82)"><path d="M0 0h40q6 0 6 6v4q0 6-6 6h-40z" fill="#f2b705"/><path d="M46 8h16" stroke="#9aa5b1" stroke-width="3"/><path d="M4 16h12l-2 14h-10z" fill="#2d2a26"/></g>
+<circle cx="88" cy="88" r="40" fill="none" stroke="#e3342f" stroke-width="5" stroke-dasharray="10 6"/>
+<g transform="translate(232 40)"><path d="M0 0l44 76h-88z" fill="#f5b700" stroke="#1d1a16" stroke-width="6" stroke-linejoin="round"/><rect x="-5" y="24" width="10" height="30" rx="4" fill="#1d1a16"/><circle cy="64" r="5.5" fill="#1d1a16"/></g>
+<g transform="translate(268 112)"><rect x="0" y="6" width="22" height="58" rx="9" fill="#d8302a"/><rect x="0" y="24" width="22" height="14" fill="#fff"/><rect x="6" y="0" width="10" height="8" fill="#333"/></g>`),
+rx:()=>SV(`<defs>${G('rw','#e7f0f7','#cfdfeb',1)}${G('rd','#c88a4f','#a96c35',1)}</defs>
+<rect width="320" height="180" fill="url(#rw)"/>${desk(130,'rd')}
+<g transform="translate(34 18) rotate(-4)"><rect x="0" y="0" width="118" height="148" rx="8" fill="#8a5a2b"/><rect x="8" y="12" width="102" height="130" rx="3" fill="#fffdf7"/><rect x="36" y="-6" width="46" height="18" rx="5" fill="#9aa5b1" stroke="#59636e" stroke-width="2"/>
+<text x="59" y="34" text-anchor="middle" font-size="13" font-weight="800" fill="#b5672a" font-family="Noto Sans KR,sans-serif">재료 처방전</text>
+<g transform="translate(22 46)"><rect width="40" height="26" rx="5" fill="#ffd0e1" stroke="#d13a72" stroke-width="2"/><rect x="-2" y="-6" width="44" height="8" rx="3" fill="#d13a72"/><path d="M8 10h24" stroke="#fff" stroke-width="3"/></g>
+${[86,104,122].map((y,i)=>`<rect x="18" y="${y}" width="12" height="12" rx="2" fill="none" stroke="#59636e" stroke-width="2"/><path d="M20 ${y+6}l3 4 6-8" stroke="#1d7f46" stroke-width="3" fill="none"/><path d="M38 ${y+6}h${[54,44,50][i]}" stroke="#cbbfa9" stroke-width="4" stroke-linecap="round"/>`).join('')}</g>
+<g transform="translate(184 26)"><rect x="0" y="0" width="112" height="100" rx="12" fill="#59636e"/><rect x="8" y="8" width="96" height="58" rx="6" fill="#16232e"/>
+${[['#4f9fe0',70],['#ff7b1c',52],['#4cc983',84]].map(([c,w],i)=>`<rect x="16" y="${16+i*16}" width="80" height="8" rx="4" fill="#2b3a46"/><rect x="16" y="${16+i*16}" width="${w}" height="8" rx="4" fill="${c}"/>`).join('')}
+<circle cx="26" cy="84" r="9" fill="#4cc983"/><circle cx="52" cy="84" r="9" fill="#f5b700"/><rect x="70" y="78" width="30" height="12" rx="3" fill="#2b3a46"/></g>
+<g transform="translate(226 132)"><path d="M14 0q14 18 0 30q-14-12 0-30z" fill="#4f9fe0"/><path d="M50 4v22" stroke="#e3342f" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="30" r="7" fill="#e3342f"/></g>`),
+tool:()=>SV(`<defs>${G('tw','#f3e9d6','#e4d2b2',1)}${G('td','#c88a4f','#a96c35',1)}</defs>
+<rect width="320" height="180" fill="url(#tw)"/>${desk(108,'td')}
+${['#4f6b87','#4f6b87','#b5672a','#b5672a','#d13a72'].map((c,i)=>`<g transform="translate(${14+i*61} 22)"><rect width="50" height="50" rx="10" fill="${c}"/><rect width="50" height="12" rx="6" fill="#fff" opacity=".18"/><text x="25" y="34" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="Noto Sans KR,sans-serif">${i+1}</text>${i<4?`<path d="M52 25h8" stroke="#1d1a16" stroke-width="3"/><path d="M57 20l5 5-5 5" fill="none" stroke="#1d1a16" stroke-width="3"/>`:''}</g>`).join('')}
+<g transform="translate(26 122) rotate(-6)"><rect width="84" height="14" rx="2" fill="#d5dce3" stroke="#59636e" stroke-width="2"/>${Array.from({length:10},(_,i)=>`<path d="M${6+i*8} 0v${i%2?4:7}" stroke="#59636e" stroke-width="1.5"/>`).join('')}</g>
+<g transform="translate(120 128) rotate(8)"><path d="M0 0h70v14L0 18z" fill="#d5dce3" stroke="#59636e" stroke-width="2"/><path d="M0 18${Array.from({length:7},()=>'l5 5l5-5').join('')}" fill="none" stroke="#59636e" stroke-width="1.5"/><rect x="68" y="-4" width="24" height="22" rx="8" fill="#a8672e"/></g>
+<g transform="translate(214 124)"><rect width="38" height="34" rx="3" fill="#d9b779" stroke="#8a6a2f" stroke-width="2"/>${Array.from({length:12},(_,i)=>`<circle cx="${7+(i%4)*8}" cy="${8+Math.floor(i/4)*9}" r="1.6" fill="#8a6a2f"/>`).join('')}</g>
+<g transform="translate(264 118)"><path d="M0 0h24v6H8v26h16v6H0z" fill="#2f6fb0"/><path d="M20 6v26" stroke="#8d98a4" stroke-width="3"/></g>
+<g transform="translate(296 108) rotate(20)"><rect x="-4" y="0" width="8" height="34" rx="3" fill="#a8672e"/><rect x="-6" y="32" width="12" height="6" fill="#9aa5b1"/><path d="M-6 38h12l-2 16h-8z" fill="#3a302a"/></g>`),
+lab:()=>SV(`<defs>${G('aw','#ece4f2','#d9cde6',1)}<radialGradient id="am" cx=".5" cy=".3"><stop offset="0" stop-color="#ffe08a"/><stop offset=".5" stop-color="#ff8a1f"/><stop offset="1" stop-color="#c2410c"/></radialGradient>${G('ad','#c88a4f','#a96c35',1)}</defs>
+<rect width="320" height="180" fill="url(#aw)"/><rect x="0" y="20" width="320" height="8" fill="#8a5a2b"/>
+${[['#c77b4a','구리'],['#b9c2cc','주석'],['#9aa5b1','아연'],['#e0c060','니켈']].map(([c,n],i)=>`<g transform="translate(${18+i*40} -6)"><rect x="0" y="0" width="26" height="26" rx="4" fill="#fff" opacity=".7" stroke="#8d98a4"/><rect x="3" y="10" width="20" height="13" rx="3" fill="${c}"/></g>`).join('')}
+${desk(140,'ad')}
+<g transform="translate(160 150)"><ellipse cx="0" cy="12" rx="70" ry="8" fill="#000" opacity=".2"/><path d="M-60 -78h120l-10 88h-100z" fill="#4a535c"/><path d="M-60 -78h120l-2 14h-116z" fill="#6f7b87"/>${[-40,-20,0,20,40].map(x=>`<circle cx="${x}" cy="0" r="3" fill="#8d98a4"/>`).join('')}<path d="M-44 -62h88l-8 50h-72z" fill="#2b2f33"/><path d="M-38 -56h76l-6 40h-64z" fill="url(#am)"/><ellipse cx="0" cy="-56" rx="38" ry="6" fill="#ffe9a8"/>
+<path d="M-20 -86q6-14 0-24M0 -88q6-14 0-24M20 -86q6-14 0-24" stroke="#ff8a1f" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/></g>
+<g transform="translate(30 116)"><path d="M0 24l8-20h36l8 20z" fill="#c77b4a"/><path d="M8 4h36l3 7H5z" fill="#e8a578"/></g>
+<g transform="translate(244 102)">${['#e3b47c','#c98c4e','#e3b47c','#c98c4e','#e3b47c'].map((c,i)=>`<rect x="${i*3}" y="${i*7}" width="56" height="7" fill="${c}" stroke="#8a5a2b" stroke-width="1"/>`).join('')}<path d="M4 3h50M8 17h50M12 31h50" stroke="#8a5a2b" stroke-width="1" opacity=".4"/></g>`)};
+
+let UQ=0;const uniq=v=>{const k='u'+(UQ++);return v.replace(/id="(\w+)"/g,`id="$1${k}"`).replace(/url\(#(\w+)\)/g,`url(#$1${k})`)};
+document.querySelectorAll('[data-art]').forEach(e=>{e.innerHTML=uniq(ART[e.dataset.art]())});
+/* ---------- 공용 ---------- */
+const CAT=m=>/구리|주철|순철|탄소강|스테인리스|청동|황동|알루미늄|두랄루민|고속도강|주석|아연|마그네슘|크로뮴|니켈|텅스텐/.test(m)?'m':/원목|합판|집성목|MDF|파티클|목재|판재|나뭇|단판/.test(m)?'w':'p';
+const stars=(n,max)=>'★'.repeat(n)+'☆'.repeat(max-n);
+
+/* ---------- 재료 처방전 ---------- */
+const RX=[
+{p:'전선 속 심선',c:['전기가 잘 통할 것','가늘고 길게 뽑아 가공할 수 있을 것'],o:[
+ {m:'구리',ok:1,r:['전기와 열이 잘 통해요.','전성과 연성이 뛰어나 가공성이 좋아요.'],p:'179'},
+ {m:'주철',f:1,r:'잘 휘거나 늘어나지 않아서 가늘고 길게 뽑기 어려워요.',p:'179'},
+ {m:'페놀 수지',f:0,r:'전기 절연성이 우수해서 전기가 통하지 않아요.',p:'179'},
+ {m:'집성목',f:0,r:'목재는 열과 전기를 잘 전달하지 않아요.',p:'177'}]},
+{p:'전자레인지용 도시락 통',c:['고온에서 변형되지 않을 것','데워도 유해 물질이 나오지 않을 것'],o:[
+ {m:'폴리스티렌(PS)',f:1,r:'열을 잘 차단하지만, 가열하면 유해 물질이 배출돼요.',p:'178'},
+ {m:'폴리프로필렌(PP)',ok:1,r:['고온에서 잘 변형되지 않아요.','유해 물질이 발생하지 않아 도시락에 쓰여요.'],p:'178'},
+ {m:'폴리염화비닐(PVC)',f:1,r:'평소에는 안정적이지만, 가열하면 유해 물질이 배출돼요.',p:'178'}]},
+{p:'설거지를 자주 하는 조리 기구',c:['물기에 녹이 잘 슬지 않을 것','물기에 썩지 않을 것'],o:[
+ {m:'원목',f:1,r:'목재는 수분에 의해 썩기 쉬워요.',p:'177'},
+ {m:'탄소강',f:0,r:'금속은 수분에 의해 녹이 슬기도 해요. 탄소강에 크로뮴, 니켈 등을 더한 합금이 스테인리스강이에요.',p:'177, 179'},
+ {m:'스테인리스강',ok:1,r:['녹이 잘 슬지 않아 식품 용기나 조리 기구에 쓰여요.','금속이라 수분에 썩지 않아요.'],p:'179'}]},
+{p:'넓고 둥글게 휜 의자 등받이',c:['넓은 판을 만들 수 있을 것','곡면을 만들 수 있고 변형이 작을 것'],o:[
+ {m:'원목',f:0,r:'자연에서 바로 얻은 원목은 넓은 판을 얻기 어렵고, 건조 과정에서 변형이나 갈라짐이 생겨요.',p:'178'},
+ {m:'합판',ok:1,r:['넓은 판을 만들 수 있어요.','수축과 변형이 작고 곡면을 만들 수 있어요.'],p:'178'},
+ {m:'주철',f:1,r:'잘 휘거나 늘어나지 않아 곡면으로 만들기 어려워요.',p:'179'}]},
+{p:'건물의 상하수도 관',c:['물에 오래 닿아도 썩거나 부식되지 않을 것','오래 쓸 수 있을 것(내구성)'],o:[
+ {m:'순철',f:0,r:'철 금속은 수분에 의해 녹이 슬기도 해요.',p:'177'},
+ {m:'원목',f:0,r:'목재는 수분에 의해 썩기 쉬워요.',p:'177'},
+ {m:'폴리염화비닐(PVC)',ok:1,r:['내부식성이 뛰어나요.','내구성이 뛰어나 상하수도 관, 호스에 쓰여요.'],p:'178'}]},
+{p:'택배 상자 속 완충재',c:['충격을 잘 흡수할 것','가벼울 것'],o:[
+ {m:'폴리스티렌(PS)',ok:1,r:['완충재, 단열재로 쓰여요.','가볍고 가공하기 쉬워요.'],p:'178'},
+ {m:'청동',f:0,r:'경도가 높고 마모에 강한 단단한 합금이라 충격을 흡수하지 못해요.',p:'179'},
+ {m:'주철',f:0,r:'압축에 강하고 잘 휘지 않는 단단한 금속이라 충격을 흡수하지 못해요.',p:'179'}]},
+{p:'금속을 깎는 드릴 날',c:['깎을 때 생기는 높은 열에도 단단할 것'],o:[
+ {m:'순철',f:0,r:'탄소가 거의 없는 철이라 재질이 연해요.',p:'179'},
+ {m:'고속도강',ok:1,r:['고온에서도 경도를 유지해 금속 절삭용 공구에 쓰여요.'],p:'179'},
+ {m:'멜라민 수지',f:0,r:'식기, 전기 기구에 쓰는 열경화성 플라스틱이라 금속을 깎을 수 없어요.',p:'179'}]}];
+const RXI={'전선 속 심선':'<path d="M10 60q10-40 30-20t30-20" stroke="#c77b4a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M10 60q10-40 30-20t30-20" stroke="#f0b48a" stroke-width="2" fill="none"/><rect x="56" y="10" width="18" height="14" rx="3" fill="#33302c"/><path d="M60 4v6M70 4v6" stroke="#c9a227" stroke-width="3"/>', '전자레인지용 도시락 통':'<rect x="10" y="34" width="60" height="32" rx="7" fill="#ffd0e1" stroke="#d13a72" stroke-width="3"/><rect x="6" y="26" width="68" height="10" rx="4" fill="#d13a72"/><path d="M40 34v32" stroke="#d13a72" stroke-width="2" opacity=".5"/><path d="M26 20q5-6 0-12M40 20q5-6 0-12M54 20q5-6 0-12" stroke="#9aa5b1" stroke-width="3" fill="none" stroke-linecap="round"/>', '설거지를 자주 하는 조리 기구':'<path d="M14 36h52v22q0 10-10 10h-32q-10 0-10-10z" fill="#c3ccd5" stroke="#59636e" stroke-width="3"/><path d="M4 40h10M66 40h10" stroke="#59636e" stroke-width="5" stroke-linecap="round"/><ellipse cx="40" cy="36" rx="26" ry="5" fill="#e8edf1" stroke="#59636e" stroke-width="2"/><path d="M58 10q6 8 0 12q-6-4 0-12zM70 18q4 6 0 9q-4-3 0-9z" fill="#4f9fe0"/>', '넓고 둥글게 휜 의자 등받이':'<path d="M16 12q24 14 48 0v30q-24 10-48 0z" fill="#d9a265" stroke="#8a5a2b" stroke-width="3"/><path d="M18 20q22 10 44 0M18 28q22 10 44 0" stroke="#8a5a2b" stroke-width="1.5" fill="none" opacity=".5"/><rect x="12" y="44" width="56" height="8" rx="3" fill="#b5672a"/><path d="M18 52v20M62 52v20" stroke="#5e3b1c" stroke-width="5"/>', '건물의 상하수도 관':'<path d="M8 22h36q14 0 14 14v36" stroke="#9aa5b1" stroke-width="16" fill="none"/><path d="M8 22h36q14 0 14 14v36" stroke="#c3ccd5" stroke-width="5" fill="none"/><rect x="4" y="12" width="8" height="20" fill="#59636e"/><rect x="48" y="66" width="20" height="8" fill="#59636e"/><path d="M58 76q5 6 0 10q-5-4 0-10z" fill="#4f9fe0"/>', '택배 상자 속 완충재':'<path d="M8 30h64v40H8z" fill="#c9965a" stroke="#8a5a2b" stroke-width="3"/><path d="M8 30l10-14h44l10 14" fill="#dcae72" stroke="#8a5a2b" stroke-width="3"/><path d="M36 30v40" stroke="#f0d6a8" stroke-width="6"/><ellipse cx="20" cy="26" rx="5" ry="3.5" fill="#fff" stroke="#c9c3b2"/><ellipse cx="30" cy="22" rx="5" ry="3.5" fill="#fff" stroke="#c9c3b2"/><ellipse cx="48" cy="24" rx="5" ry="3.5" fill="#fff" stroke="#c9c3b2"/><ellipse cx="58" cy="27" rx="5" ry="3.5" fill="#fff" stroke="#c9c3b2"/><ellipse cx="40" cy="18" rx="5" ry="3.5" fill="#fff" stroke="#c9c3b2"/>', '금속을 깎는 드릴 날':'<rect x="8" y="34" width="22" height="12" rx="2" fill="#59636e"/><path d="M30 34h36l8 6l-8 6h-36z" fill="#c3ccd5" stroke="#59636e" stroke-width="2"/><path d="M34 34l6 12" stroke="#59636e" stroke-width="2"/><path d="M42 34l6 12" stroke="#59636e" stroke-width="2"/><path d="M50 34l6 12" stroke="#59636e" stroke-width="2"/><path d="M58 34l6 12" stroke="#59636e" stroke-width="2"/><path d="M74 40l4-6M74 40l5 4M72 44l3 6" stroke="#ff7b1c" stroke-width="2.5" stroke-linecap="round"/>'};
+const newR=()=>{const n=store.get('rxPlays',0),mix=n>0;return {i:0,res:null,wrong:[],sc:[],ord:mix?shuf(RX.map((_,i)=>i)):RX.map((_,i)=>i),oo:RX.map(x=>mix?shuf(x.o.map((_,k)=>k)):x.o.map((_,k)=>k))}};
+let R=newR();
+function renderRx(){
+  const el=$('#rx');
+  if(R.i>=RX.length){
+    if(!R.counted){R.counted=1;store.set('rxPlays',store.get('rxPlays',0)+1)}
+    const tot=R.sc.reduce((a,b)=>a+b,0),max=RX.length*2;const b=store.get('rxbest',0);if(tot>b)store.set('rxbest',tot);
+    el.innerHTML=`<h2>처방전 검사 완료</h2><div class="res"><div>합격 도장<b>${tot}/${max}</b></div><div>최고 기록<b>${Math.max(b,tot)}</b></div></div>
+    <ul class="miss">${R.ord.map(j=>RX[j]).map((x,i)=>{const o=x.o.find(o=>o.ok);return `<li class="${CAT(o.m)}"><b>${x.p}</b> → ${o.m} <span style="color:var(--mute)">${stars(R.sc[i]||0,2)} · 교과서 ${o.p}쪽</span></li>`}).join('')}</ul>
+    <div class="row"><button class="btn y" id="rxAgain">다시 하기</button><button class="btn g" data-go="home">처음 화면</button></div>`;
+    $('#rxAgain').onclick=()=>{R=newR();renderRx()};return;
+  }
+  const x=RX[R.ord[R.i]],oo=R.oo[R.ord[R.i]],res=R.res,o=res!=null?x.o[res]:null;
+  let tests='';
+  if(o){tests=`<div class="tests">${x.c.map((c,k)=>{const pass=o.ok,fail=!o.ok&&o.f===k;const st=pass?'pass':fail?'fail':'skip';
+    return `<div class="test ${st}" style="--d:${k}"><span>검사 ${k+1}. ${c}</span><em>${pass?'통과':fail?'불합격':'검사 안 함'}</em><div class="tb"><i></i></div>${pass?`<p>${o.r[k]}</p>`:fail?`<p>${o.r}</p>`:''}</div>`}).join('')}</div>
+    ${o.ok?`<div class="fb ok">합격! ${o.m}(으)로 만든 ${x.p}이(가) 모든 검사를 통과했어요. (교과서 ${o.p}쪽)</div>`:`<div class="fb bad">불합격이에요. 교과서 ${o.p}쪽을 보고 다른 재료를 골라 보세요.</div>`}`}
+  const done=o&&o.ok;
+  el.innerHTML=`<div class="qh"><span class="tag">주문 ${R.i+1}/${RX.length}</span><span class="pg">${book} 교과서 177~179쪽</span></div>
+  <div class="ticket rxt"><svg class="pic" viewBox="0 0 80 80" aria-hidden="true">${RXI[x.p]||''}</svg><div><small>재료 처방전 · 손님 주문</small><h2>${x.p}</h2><ul>${x.c.map(c=>`<li>${c}</li>`).join('')}</ul></div></div>
+  <p style="font-weight:700;margin:14px 0 8px">어떤 재료로 만들까요?</p>
+  <div class="opts">${oo.map(k=>[x.o[k],k]).map(([m,k])=>`<button class="opt mat ${CAT(m.m)} ${R.wrong.includes(k)?'x':''} ${done&&k===res?'o':''}" data-k="${k}" ${done||R.wrong.includes(k)?'disabled':''}><b></b>${m.m}</button>`).join('')}</div>
+  ${tests}<div class="row"><span class="sp"></span>${done?`<button class="btn y" id="rxNext">${R.i===RX.length-1?'결과 보기':'다음 주문'}</button>`:''}</div>`;
+  el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;R.res=k;if(x.o[k].ok)R.sc[R.i]=Math.max(0,2-R.wrong.length);else R.wrong.push(k);renderRx()});
+  if($('#rxNext'))$('#rxNext').onclick=()=>{R.i++;R.res=null;R.wrong=[];renderRx();window.scrollTo(0,0)};
+}
+
+/* ---------- 공구 순서 퍼즐 ---------- */
+const STEPS=[['구상하기','제품의 용도, 기능, 외형을 구상하고 도면을 작성한다.'],['준비하기','필요한 재료와 알맞은 공구를 준비한다.'],['마름질하기','마름질 선을 긋고, 선을 따라 자르고 다듬는다.'],['조립하기','재료를 결합하여 부품을 만들고, 부품을 조립한다.'],['마감하기','표면을 매끄럽게 다듬고, 색을 칠하거나 마감재를 바른다.']];
+const TOOLS={ruler:['강철 자·연필','<rect x="4" y="30" width="40" height="10" rx="2" fill="#c4ccd4" stroke="#59636e" stroke-width="2"/><path d="M10 30v5M16 30v3M22 30v5M28 30v3M34 30v5M40 30v3" stroke="#59636e" stroke-width="1.5"/><path d="M12 22L36 6l4 4L16 26z" fill="#f5b700" stroke="#8a6600" stroke-width="1.5"/><path d="M12 22l-3 6 6-2z" fill="#3a302a"/>'],
+saw:['톱','<path d="M6 20h32v8L6 30z" fill="#d5dce3" stroke="#59636e" stroke-width="2"/><path d="M6 30l3 4 3-4 3 4 3-4 3 4 3-4 3 4 3-4 3 4" fill="none" stroke="#59636e" stroke-width="1.5"/><rect x="36" y="16" width="10" height="18" rx="4" fill="#a8672e"/>'],
+sand:['사포','<rect x="8" y="10" width="32" height="28" rx="3" fill="#d9b779" stroke="#8a6a2f" stroke-width="2"/>'+Array.from({length:12},(_,i)=>`<circle cx="${13+(i%4)*7}" cy="${16+Math.floor(i/4)*8}" r="1.5" fill="#8a6a2f"/>`).join('')],
+glue:['목공용 접착제','<rect x="14" y="16" width="20" height="26" rx="5" fill="#fff" stroke="#8e8a7c" stroke-width="2"/><rect x="14" y="24" width="20" height="10" fill="#f5b700"/><path d="M19 16l3-10h4l3 10z" fill="#e0544a"/>'],
+clamp:['클램프','<path d="M8 8h22v6H14v20h16v6H8z" fill="#2f6fb0"/><path d="M26 14v20" stroke="#8d98a4" stroke-width="3"/><path d="M26 34v8M20 42h12" stroke="#59636e" stroke-width="3" stroke-linecap="round"/>'],
+brush:['브러시','<rect x="20" y="4" width="8" height="22" rx="3" fill="#a8672e"/><rect x="17" y="24" width="14" height="6" fill="#9aa5b1"/><path d="M17 30h14l-2 14h-10z" fill="#3a302a"/>'],
+drill:['전동 드릴','<path d="M6 12h24q4 0 4 4v4q0 4-4 4H6z" fill="#f2b705" stroke="#8a6600" stroke-width="1.5"/><path d="M34 18h10" stroke="#8d98a4" stroke-width="3"/><path d="M10 24h10l-2 16h-10z" fill="#2d2a26"/>'],
+glove:['안전 장갑','<path d="M14 42V20q0-4 4-4t4 4V12q0-4 4-4t4 4v4q0-4 4-4t4 4v18q0 12-12 12z" fill="#ff8a1f" stroke="#b85a06" stroke-width="2"/>']};
+const TASKS=[
+ {t:'설계한 치수대로 재료에 마름질 선 긋기',s:2,a:'ruler',p:'200',e:'자와 필기구로 부품 치수대로 마름질 선을 그어요. 가공 여유를 생각해 1~2 mm 크게 그어요.'},
+ {t:'자를 부분에 톱길을 내고 선을 따라 자르기',s:2,a:'saw',p:'200',e:'톱으로 살짝 톱길을 낸 뒤, 톱날이 휘거나 기울지 않게 일정한 힘과 속도로 잘라요.'},
+ {t:'톱으로 자른 거친 절단면을 매끄럽게 다듬기',s:2,a:'sand',p:'200',e:'사포로 다듬어요. 사포는 뒷면의 숫자가 클수록 입자가 미세해요.'},
+ {t:'카프라를 붙여 부품 만들기',s:3,a:'glue',p:'201',e:'목공용 접착제로 카프라를 결합해 부품을 만들어요.'},
+ {t:'접착제가 마를 때까지 꽉 고정하기',s:3,a:'clamp',p:'201',e:'접착제가 마를 때까지 클램프로 고정해요.'},
+ {t:'접착제가 마른 뒤 목재용 오일 바르기',s:4,a:'brush',p:'201',e:'브러시로 목재용 오일을 바르고 건조시켜요.'}];
+const newT=()=>{const mix=store.get('toolPlays',0)>0,ids=Object.keys(TOOLS);return {ph:0,ord:shuf([0,1,2,3,4]),sel:[],tries:0,ti:0,x:[],sc:0,fb:'',done:false,tk:mix?shuf(TASKS.map((_,i)=>i)):TASKS.map((_,i)=>i),tl:mix?shuf(ids):ids}};
+let T=newT();
+function renderTool(){
+  const el=$('#tool');
+  if(T.ph===0){
+    el.innerHTML=`<div class="qh"><span class="tag">1단계 · 제작 순서</span><span class="pg">${book} 교과서 197쪽</span></div>
+    <p class="q">카프라 생활용품을 만드는 순서대로 단계 카드를 눌러 보세요.</p>
+    <div class="flow">${[0,1,2,3,4].map(k=>`<div class="stage ${T.sel[k]!=null?'on':''}"><small>${k+1}</small>${T.sel[k]!=null?STEPS[T.sel[k]][0]:''}</div>`).join('')}</div>
+    <div class="opts">${T.ord.map(i=>{const k=T.sel.indexOf(i);return `<button class="opt ${k>=0?'s':''}" data-i="${i}" ${T.done||k>=0?'disabled':''}><b>${k>=0?k+1:''}</b><span><strong>${STEPS[i][0]}</strong><br><span style="font-weight:500">${STEPS[i][1]}</span></span></button>`}).join('')}</div>
+    ${T.fb}<div class="row">${T.done?'':`<button class="btn g" id="tClr">다시 고르기</button><button class="btn" id="tChk" ${T.sel.length<5?'disabled':''}>확인</button>`}<span class="sp"></span>${T.done?'<button class="btn y" id="tNext">다음: 공구 고르기</button>':''}</div>`;
+    el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!T.sel.includes(i)){T.sel.push(i);renderTool()}});
+    if($('#tClr')){$('#tClr').onclick=()=>{T.sel=[];renderTool()};$('#tChk').onclick=()=>{
+      if(T.sel.every((v,k)=>v===k)){T.done=true;T.sc+=T.tries?1:2;T.fb='<div class="fb ok">정답! 구상하기 → 준비하기 → 마름질하기 → 조립하기 → 마감하기 (교과서 197쪽)</div>'}
+      else{T.tries++;if(T.tries>=2){T.done=true;T.sel=[0,1,2,3,4];T.fb='<div class="fb show"><b>정답을 확인해요.</b><p>구상하기 → 준비하기 → 마름질하기 → 조립하기 → 마감하기 (교과서 197쪽)</p></div>'}else{T.sel=[];T.fb='<div class="fb bad">순서가 달라요. 교과서 197쪽 "제품의 제작 순서"를 다시 보세요.<p>힌트: 자르기 전에 무엇이 필요할까요? 붙이고 나서 마지막에 하는 일은?</p></div>'}}
+      renderTool()}}
+    if($('#tNext'))$('#tNext').onclick=()=>{T.ph=1;T.fb='';T.done=false;T.x=[];renderTool()};
+  }else if(T.ph===1){
+    const k=TASKS[T.tk[T.ti]];
+    el.innerHTML=`<div class="qh"><span class="tag">2단계 · 공구 고르기 ${T.ti+1}/${TASKS.length}</span><span class="tag rv">${STEPS[k.s][0]}</span><span class="pg">${book} 교과서 ${k.p}쪽</span></div>
+    <p class="q">${k.t}<br><span style="font-weight:600;color:var(--mute);font-size:17px">이 작업에 쓰는 공구나 재료는?</span></p>
+    <div class="tools">${T.tl.map(id=>[id,TOOLS[id]]).map(([id,[n,svg]])=>`<button class="opt tl ${T.x.includes(id)?'x':''} ${T.done&&id===k.a?'o':''}" data-t="${id}" ${T.done||T.x.includes(id)?'disabled':''}><svg viewBox="0 0 48 48" aria-hidden="true">${svg}</svg>${n}</button>`).join('')}</div>
+    ${T.fb}<div class="row"><span class="sp"></span>${T.done?`<button class="btn y" id="tNext">${T.ti===TASKS.length-1?'순서도 보기':'다음 작업'}</button>`:''}</div>`;
+    el.querySelectorAll('.tl').forEach(b=>b.onclick=()=>{const id=b.dataset.t;
+      if(id===k.a){T.done=true;const pts=T.x.length?1:2;T.sc+=pts;T.fb=`<div class="fb ok">정답! ${TOOLS[id][0]}<p>${k.e} (교과서 ${k.p}쪽)</p></div>`}
+      else{T.x.push(id);T.fb=T.x.length>=2?`<div class="fb bad">다시 골라 보세요. 교과서 ${k.p}쪽 "${STEPS[k.s][0]}" 부분을 보세요.<p>힌트: 교과서 사진 속 학생이 손에 무엇을 들고 있는지 보세요.</p></div>`:`<div class="fb bad">${TOOLS[id][0]}은(는) 이 작업에 쓰지 않아요. 교과서 ${k.p}쪽을 다시 보세요.</div>`}
+      renderTool()});
+    if($('#tNext'))$('#tNext').onclick=()=>{T.fb='';T.done=false;T.x=[];if(T.ti<TASKS.length-1)T.ti++;else T.ph=2;renderTool()};
+  }else{
+    if(!T.counted){T.counted=1;store.set('toolPlays',store.get('toolPlays',0)+1)}
+    const max=2+TASKS.length*2,b=store.get('toolbest',0);if(T.sc>b)store.set('toolbest',T.sc);
+    el.innerHTML=`<h2>완성! 우리 반 제작 순서도</h2><p style="margin:6px 0 14px">점수 <b>${T.sc}/${max}</b> · 이 기기 최고 ${Math.max(b,T.sc)}점</p>
+    <div class="flow big">${STEPS.map((s,i)=>`<div class="stage on"><small>${i+1}</small>${s[0]}<div class="tl-list">${TASKS.filter(k=>k.s===i).map(k=>`<span><svg viewBox="0 0 48 48" aria-hidden="true">${TOOLS[k.a][1]}</svg>${TOOLS[k.a][0]}</span>`).join('')||`<em>${s[1]}</em>`}</div></div>`).join('')}</div>
+    <div class="fb show"><b>작업 안전 (교과서 200~201쪽)</b><p>안전 장갑과 보안경을 착용하고, 재료를 잡은 손이 톱날에 가깝지 않게 해요. 접착제는 환기가 잘되는 곳에서 쓰고 눈, 코, 입, 피부에 닿지 않게 해요.</p></div>
+    <div class="row"><button class="btn y" id="tAgain">다시 하기</button><button class="btn g" data-go="home">처음 화면</button></div>`;
+    $('#tAgain').onclick=()=>{T=newT();renderTool()};
+  }
+}
+
+/* ---------- 라우팅 ---------- */
+const names={home:'5-1. 재료의 특성과 가공',learn:'1단계 · 재료 공방 견습생',factory:'복습 · 재료 분류 공장',hunt:'복습 · 안전 가공 숨은그림찾기',rx:'복습 · 재료 처방전',tool:'복습 · 공구 순서 퍼즐'};
+let cur='home';
+function show(v){
+  if(!names[v])v='home';
+  if(cur==='factory'&&v!=='factory')fStop();
+  if(cur==='hunt'&&v!=='hunt')hPause();
+  cur=v;
+  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+  $('#where').textContent=names[v];$('#homeBtn').hidden=v==='home';
+  if(v==='home')homeMeta();
+  if(v==='learn')renderLearn();
+  if(v==='factory')fIntro();
+  if(v==='hunt')hEnter();
+  if(v==='rx')renderRx();
+  if(v==='tool')renderTool();
+  window.scrollTo(0,0);
+}
+const go=v=>{if(location.hash.slice(1)===v)show(v);else location.hash=v};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+$('#homeBtn').onclick=()=>go('home');
+addEventListener('hashchange',()=>show(location.hash.slice(1)||'home'));
+
+function homeMeta(){
+  const L=store.get('learn',null);
+  $('#m-learn').textContent=!L||L.phase==='start'?'약 20분 · 교과서 176~183쪽':L.phase==='done'?'수료 완료! 다시 도전할 수 있어요':`이어 하기: ${L.ch+1}장 ${CH[L.ch].t}`;
+  const fb=store.get('fbest',0);$('#m-factory').textContent=fb?`이 기기 최고 점수 ${fb}점`:'최고 점수 없음';
+  const rb=store.get('rxbest',0);$('#m-rx').textContent=rb?`이 기기 최고 ${rb}/14점`:'최고 기록 없음';
+  const tb=store.get('toolbest',0);$('#m-tool').textContent=tb?`이 기기 최고 ${tb}/14점`:'최고 기록 없음';
+  const hb=store.get('hbest',0);$('#m-hunt').textContent=hb?`이 기기 최고 기록 ${fmt(hb)}`:'최고 기록 없음';
+}
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+
+/* ---------- 1단계 ---------- */
+let L=store.get('learn',null)||{phase:'start',name:'',ch:0,qi:0,sc:CH.map(c=>c.qs.map(()=>null))};
+let Q=null; // 현재 문제 상태 (저장 안 함)
+const saveL=()=>store.set('learn',L);
+function renderLearn(){
+  $('#steps').innerHTML=CH.map((c,i)=>{const done=L.phase==='done'||i<L.ch;return `<div class="step ${done?'done':''} ${i===L.ch&&L.phase!=='done'&&L.phase!=='start'?'now':''}">${chi(i)}<span>${i+1}장 ${c.t}<small>${c.pages}</small></span></div>`}).join('');
+  const answered=L.sc.flat().filter(x=>x!==null).length;
+  $('#lbar').style.width=(answered/TOTALQ*100)+'%';
+  const qc=$('#qc');
+  if(L.phase==='start'){
+    qc.innerHTML=`<div class="chhead"><span class="chbig">${chi(1)}</span><h2>견습생 모집 중!</h2></div><p>재료 공방에 오신 것을 환영해요. 교과서 <b>176~183쪽</b>을 펼쳐 놓고 시작하세요. 각 장을 시작할 때 볼 쪽을 알려 주면, 먼저 훑어본 뒤 문제를 풀어요.</p>
+    <ul class="look"><li>4개 장, 모두 ${TOTALQ}문제</li><li>처음에 맞히면 도장 2개, 다시 찾아 맞히면 1개</li><li>틀리면 교과서 몇 쪽을 다시 볼지 알려 줘요</li></ul>
+    <label class="inp" for="nm">수료증에 쓸 이름 (예: 2반 15번 김기술)<input id="nm" maxlength="24" value="${esc(L.name)}" autocomplete="off"></label>
+    <div class="row"><button class="btn y" id="lStart">견습 시작</button></div>`;
+    $('#lStart').onclick=()=>{L.name=$('#nm').value.trim();L.phase='intro';saveL();renderLearn()};
+  }else if(L.phase==='intro'){
+    const c=CH[L.ch];
+    qc.innerHTML=`<div class="qh"><span class="tag">${L.ch+1}장</span><span class="pg">${book} 교과서 ${c.pages}</span></div>
+    <div class="chhead"><span class="chbig">${chi(L.ch)}</span><h2>${L.ch+1}장. ${c.t}</h2></div><p><b>교과서 ${c.pages}을 먼저 훑어보세요.</b> 특히 이 부분을 눈여겨보세요.</p>
+    <ul class="look">${c.look.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <div class="row"><button class="btn y" id="lGo">훑어봤어요, 문제 풀기 (${c.qs.length}문제)</button><span class="sp"></span><button class="btn g" id="lRe">처음부터</button></div>`;
+    $('#lGo').onclick=()=>{L.phase='q';L.qi=firstOpen();saveL();Q=null;renderLearn()};
+    $('#lRe').onclick=resetLearn;
+  }else if(L.phase==='q'){
+    renderQ(qc);
+  }else{
+    renderCert(qc);
+  }
+}
+function qAt(){const pm=L.pm&&L.pm[L.ch];return CH[L.ch].qs[pm?pm[L.qi]:L.qi]}
+function firstOpen(){const i=L.sc[L.ch].findIndex(x=>x===null);return i<0?0:i}
+function resetLearn(){L={phase:'start',name:L.name,ch:0,qi:0,round:(L.round||0)+1,sc:CH.map(c=>c.qs.map(()=>null))};L.pm=CH.map(c=>shuf(c.qs.map((_,i)=>i)));Q=null;saveL();renderLearn()}
+function renderQ(qc){
+  const c=CH[L.ch],q=qAt();
+  if(!Q||Q.key!==L.ch+'-'+L.qi)Q={key:L.ch+'-'+L.qi,ord:shuf(q.o.map((_,i)=>i)),tries:0,wrong:[],done:false,sel:[],fb:''};
+  const isO=q.type==='order';
+  let body='';
+  if(isO){
+    body=`<div class="order-box">${Q.sel.length?Q.sel.map((i,n)=>`${n+1}. ${q.o[i]}`).join('<br>'):'아래에서 첫 번째 단계부터 차례로 누르세요.'}</div>
+    <div class="opts">${Q.ord.map(i=>{const k=Q.sel.indexOf(i);return `<button class="opt ${k>=0?'s':''}" data-i="${i}" ${Q.done||k>=0?'disabled':''}><b>${k>=0?k+1:''}</b>${q.o[i]}</button>`}).join('')}</div>`;
+  }else{
+    body=`<div class="opts">${Q.ord.map((i,n)=>{const cls=Q.wrong.includes(i)?'x':(Q.done&&i===q.a?'o':'');return `<button class="opt ${cls}" data-i="${i}" ${Q.done||Q.wrong.includes(i)?'disabled':''}><b>${n+1}</b>${q.o[i]}</button>`}).join('')}</div>`;
+  }
+  const last=L.qi===c.qs.length-1;
+  qc.innerHTML=`<div class="qh"><span class="tag">${L.ch+1}장 ${c.t} · ${L.qi+1}/${c.qs.length}</span><span class="pg">${book} 교과서 ${q.p}</span></div>
+  <p class="q">${q.q}</p>${body}${Q.fb}
+  <div class="row">${isO&&!Q.done?`<button class="btn g" id="oClr">다시 고르기</button><button class="btn" id="oChk" ${Q.sel.length<q.o.length?'disabled':''}>확인</button>`:''}<span class="sp"></span>${Q.done?`<button class="btn y" id="lNext">${last?(L.ch===CH.length-1?'수료증 받기':'다음 장으로'):'다음 문제'}</button>`:''}</div>`;
+  qc.querySelectorAll('.opt').forEach(b=>b.onclick=()=>isO?pickO(+b.dataset.i):pick(+b.dataset.i));
+  if($('#oClr')){$('#oClr').onclick=()=>{Q.sel=[];renderLearn()};$('#oChk').onclick=checkO}
+  if($('#lNext'))$('#lNext').onclick=nextQ;
+}
+function finish(ok){
+  const q=qAt();Q.done=true;
+  const pts=ok?(Q.tries===0?2:1):0;L.sc[L.ch][L.qi]=pts;saveL();
+  Q.fb=ok?`<div class="fb ok">정답! 도장 ${pts}개를 받았어요.<p>${q.e} (교과서 ${q.p})</p></div>`:`<div class="fb show"><b>정답을 확인해요.</b><p>${q.e} (교과서 ${q.p})</p></div>`;
+}
+function miss(){const q=qAt();Q.tries++;if(Q.tries>=2)finish(false);else Q.fb=`<div class="fb bad">아쉬워요. 교과서 <b>${q.p}</b>을 다시 찾아보세요.<p>힌트: ${q.h}</p></div>`}
+function pick(i){const q=qAt();if(Q.done)return;if(i===q.a)finish(true);else{Q.wrong.push(i);miss()}renderLearn()}
+function pickO(i){if(Q.done||Q.sel.includes(i))return;Q.sel.push(i);renderLearn()}
+function checkO(){if(Q.sel.every((v,k)=>v===k)){finish(true)}else{miss();if(Q.done)Q.sel=qAt().o.map((_,k)=>k);else Q.sel=[]}renderLearn()}
+function nextQ(){
+  const c=CH[L.ch];Q=null;
+  if(L.qi<c.qs.length-1){L.qi++}else if(L.ch<CH.length-1){L.ch++;L.qi=0;L.phase='intro'}else{L.phase='done';L.date=new Date().toLocaleDateString('ko-KR')}
+  saveL();renderLearn();$('#v-learn').scrollIntoView({block:'start'});
+}
+function renderCert(qc){
+  const tot=L.sc.flat().reduce((s,x)=>s+(x||0),0),max=TOTALQ*2;
+  const title=tot>=max*0.85?'수석 견습생':tot>=max*0.6?'우수 견습생':'견습생';
+  qc.innerHTML=`<div class="cert"><p style="margin:0;font-weight:700;color:var(--mute)">재료 공방</p><h2>견습생 수료증</h2>
+  <div class="nm">${esc(L.name||'이름 없는 견습생')}</div><p style="margin:0;font-weight:700">${title} · 도장 ${tot}/${max}개</p>
+  <div class="stamps">${CH.map((c,i)=>{const s=L.sc[i].reduce((a,x)=>a+(x||0),0);return `<div class="stamp">${c.t}<span>${s}/${c.qs.length*2}</span></div>`}).join('')}</div>
+  <p>위 학생은 재료 공방에서 재료의 특성과 이용, 안전한 가공 방법을 익혔기에 이 증서를 줍니다.</p>
+  <p style="font-weight:700">${esc(L.date||'')} · 재료 공방장</p><svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><rect x="44" y="2" width="12" height="16" rx="2" fill="#c8321f" transform="rotate(0 50 50)"/><rect x="44" y="2" width="12" height="16" rx="2" fill="#c8321f" transform="rotate(30 50 50)"/><rect x="44" y="2" width="12" height="16" rx="2" fill="#c8321f" transform="rotate(60 50 50)"/><rect x="44" y="2" width="12" height="16" rx="2" fill="#c8321f" transform="rotate(90 50 50)"/><rect x="44" y="2" width="12" height="16" rx="2" fill="#c8321f" transform="rotate(120 50 50)"/><rect x="44" y="2" width="12" height="16" rx="2" fill="#c8321f" transform="rotate(150 50 50)"/><rect x="44" y="2" width="12" height="16" rx="2" fill="#c8321f" transform="rotate(180 50 50)"/><rect x="44" y="2" width="12" height="16" rx="2" fill="#c8321f" transform="rotate(210 50 50)"/><rect x="44" y="2" width="12" height="16" rx="2" fill="#c8321f" transform="rotate(240 50 50)"/><rect x="44" y="2" width="12" height="16" rx="2" fill="#c8321f" transform="rotate(270 50 50)"/><rect x="44" y="2" width="12" height="16" rx="2" fill="#c8321f" transform="rotate(300 50 50)"/><rect x="44" y="2" width="12" height="16" rx="2" fill="#c8321f" transform="rotate(330 50 50)"/><circle cx="50" cy="50" r="36" fill="#c8321f"/><circle cx="50" cy="50" r="29" fill="none" stroke="#fff" stroke-width="2"/><text x="50" y="47" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Noto Sans KR,sans-serif">재료</text><text x="50" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Noto Sans KR,sans-serif">공방</text></svg></div>
+  <div class="row"><button class="btn y" data-go="factory">복습: 재료 분류 공장</button><button class="btn" data-go="hunt">복습: 숨은그림찾기</button><span class="sp"></span><button class="btn g" id="lRe">다시 도전</button></div>`;
+  $('#lRe').onclick=resetLearn;
+}
+
+/* ---------- 재료 분류 공장 ---------- */
+const MAT={w:'목재',m:'금속',p:'플라스틱'};
+const ITEMS=[
+['무늬가 아름답고 따뜻한 느낌을 준다','w','성질','177'],['수분에 의해 썩기 쉽다','w','성질','177','금속은 썩지 않고, 수분에 의해 녹이 슬어요.'],['불에 타기 쉽다','w','성질','177'],['나뭇결에 따라 강도가 다르다','w','성질','177'],['건조 과정에서 변형되거나 갈라지기도 한다','w','성질','177'],['부드러운 촉감을 준다','w','성질','177'],['침엽수재와 활엽수재로 나뉜다','w','종류','177'],
+['합판','w','가공재','178','원목 단판을 나뭇결이 직각이 되게 홀수 겹으로 붙인 목재 가공재예요.'],['집성목','w','가공재','178','판재나 각재를 나뭇결 방향으로 나란히 붙인 목재 가공재예요.'],['중밀도 섬유판(MDF)','w','가공재','178','목재 가루를 접착제와 섞어 압축한 목재 가공재예요.'],['파티클 보드(PB)','w','가공재','178','잘게 부순 나뭇조각을 뭉쳐 만든 목재 가공재예요.'],
+['고유의 색과 광택이 있다','m','성질','177'],['전기 전도성이 뛰어나다','m','성질','177','목재와 플라스틱은 열과 전기를 잘 전달하지 않아요.'],['열 전도성이 뛰어나다','m','성질','177','목재와 플라스틱은 열과 전기를 잘 전달하지 않아요.'],['수분에 의해 녹이 슬기도 한다','m','성질','177'],['상온에서 고체이며(수은 제외) 일정한 녹는점이 있다','m','성질','177'],['철 금속과 비철 금속으로 나뉜다','m','종류','177'],
+['맨홀 뚜껑','m','제품','179','압축에 강한 주철로 만들어요.'],['전선 속 구리선','m','제품','179','구리는 전기와 열이 잘 통하는 비철 금속이에요.'],['음료수 캔','m','제품','179','가볍고 녹이 잘 슬지 않는 알루미늄으로 만들어요.'],['청동','m','재료 이름','179','구리＋주석 합금이에요.'],['황동','m','재료 이름','179','구리＋아연 합금이에요.'],['스테인리스강','m','재료 이름','179','탄소강＋크로뮴＋니켈 등의 합금이에요.'],['두랄루민','m','재료 이름','179','알루미늄＋구리＋마그네슘 합금이에요.'],
+['원유에서 생성된 나프타로 만든 고분자 화합물','p','성질','177'],['대부분 자연 상태에서 잘 분해되지 않는다','p','성질','177'],['다양한 색을 입힐 수 있다','p','성질','177'],['유리처럼 투명한 것도 있다','p','성질','177'],['화학 약품에 잘 견딘다','p','성질','177'],['충격을 잘 흡수하는 것도 있다','p','성질','177'],['열가소성과 열경화성으로 나뉜다','p','종류','177'],
+['음료용 페트병','p','제품','178','폴리에틸렌 테레프탈레이트(PET)로 만들어요.'],['스티로폼 완충재','p','제품','178','폴리스티렌(PS)으로 만들어요.'],['폴리프로필렌(PP)','p','재료 이름','178','밀폐 용기, 도시락에 쓰는 열가소성 플라스틱이에요.'],['폴리염화비닐(PVC)','p','재료 이름','178','상하수도 관, 호스에 쓰는 열가소성 플라스틱이에요.'],['멜라민 수지','p','재료 이름','179','식기에 쓰는 열경화성 플라스틱이에요.'],['에폭시 수지','p','재료 이름','179','접착제, 코팅에 쓰는 열경화성 플라스틱이에요.']
+].map(a=>({t:a[0],k:a[1],tag:a[2],p:a[3],x:a[4]||''}));
+const belt=$('#belt');
+let F={run:false};
+const why=d=>`'${d.t}'은(는) <b>${MAT[d.k]}</b>이에요. ${d.x} (교과서 ${d.p}쪽)`;
+function fLives(){$('#fLives').innerHTML=[0,1,2].map(i=>`<i class="${i<F.lives?'':'off'}"></i>`).join('')}
+function fHud(){$('#fScore').textContent=F.score;$('#fCombo').textContent=F.combo;$('#fTime').textContent=Math.max(0,Math.ceil(F.t));fLives()}
+function fClear(){belt.querySelectorAll('.it').forEach(e=>e.remove())}
+function fIntro(){
+  fStop();fClear();F={run:false,score:0,combo:0,t:60,lives:3};fHud();
+  const best=store.get('fbest',0);
+  sheet(`<h3 style="color:var(--ink)">재료 분류 공장</h3><p style="margin:4px 0 0">벨트 위 <b>노란 테두리</b> 카드가 끝에 닿기 전에 알맞은 통을 누르세요. 키보드 1·2·3도 돼요.<br>60초 동안, 기회는 3번. 틀리면 이유를 보여 주고 잠시 멈춰요.${best?`<br>이 기기 최고 점수: <b>${best}점</b>`:''}</p><div class="row"><button class="btn y" id="fGo">작업 시작</button></div>`,'var(--yel)');
+  $('#fGo').onclick=fStart;$('#fPanel').innerHTML='';
+}
+function sheet(html,col){$('#fSheetIn').innerHTML=html;$('#fSheetIn').style.borderColor=col||'';$('#fSheet').classList.add('on')}
+function unsheet(){$('#fSheet').classList.remove('on')}
+function fStart(){
+  fClear();unsheet();$('#fPanel').innerHTML='';
+  F={run:true,pause:false,score:0,combo:0,ok:0,bad:0,t:60,lives:3,items:[],pool:shuf(ITEMS),pi:0,missed:[],last:performance.now()};
+  fHud();belt.classList.remove('stop');requestAnimationFrame(fLoop);
+}
+function fStop(){if(F)F.run=false;belt.classList.add('stop')}
+function spawn(){
+  if(F.pi>=F.pool.length){F.pool=shuf(ITEMS);F.pi=0}
+  const d=F.pool[F.pi++],el=document.createElement('div');
+  el.className='it';el.innerHTML=`<span class="lb"><small>${esc(d.tag)}</small>${esc(d.t)}</span>`;belt.insertBefore(el,$('#fSheet'));
+  F.items.push({d,el,f:0});
+}
+function fLoop(now){
+  if(!F.run)return;
+  const dt=Math.min(.05,(now-F.last)/1000);F.last=now;
+  if(!F.pause){
+    F.t-=dt;
+    const travel=Math.max(2.8,6.5-Math.floor(F.ok/5)*0.5);
+    const W=belt.clientWidth-14;
+    F.items.forEach(o=>{o.f+=dt/travel;const w=o.el.offsetWidth;o.el.style.transform=`translateX(${Math.min(1,o.f)*(W-w)}px)`});
+    const act=F.items[0];F.items.forEach(o=>o.el.classList.toggle('act',o===act));
+    if(act&&act.f>=1){F.items.shift();act.el.remove();wrong(act.d,null)}
+    if(!F.items.length||F.items[F.items.length-1].f>0.46)spawn();
+    if(F.t<=0){fHud();return fEnd()}
+    fHud();
+  }
+  requestAnimationFrame(fLoop);
+}
+function sortTo(k){
+  if(!F.run||F.pause)return;
+  const o=F.items.shift();if(!o)return;
+  const b=document.querySelector(`.bin.${k}`);b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');
+  o.el.classList.add('gone');setTimeout(()=>o.el.remove(),250);
+  if(o.d.k===k){F.ok++;F.combo++;F.score+=10+Math.min(10,(F.combo-1)*2);fHud()}
+  else wrong(o.d,k);
+}
+function wrong(d,k){
+  F.bad++;F.combo=0;F.lives--;F.missed.push(d);F.pause=true;belt.classList.add('stop');fHud();
+  sheet(`<h3>${k?`${MAT[k]}이(가) 아니에요!`:'놓쳤어요!'}</h3><p style="margin:0">${why(d)}</p><div class="row"><button class="btn" id="fCont">${F.lives>0?'계속하기':'결과 보기'}</button></div>`);
+  const c=$('#fCont');c.focus();c.onclick=()=>{unsheet();if(F.lives<=0)return fEnd();F.pause=false;F.last=performance.now();belt.classList.remove('stop')};
+}
+function fEnd(){
+  F.run=false;belt.classList.add('stop');unsheet();
+  const best=store.get('fbest',0),nb=F.score>best;if(nb)store.set('fbest',F.score);
+  const acc=F.ok+F.bad?Math.round(F.ok/(F.ok+F.bad)*100):0;
+  sheet(`<h3 style="color:var(--ink)">${nb?'새 최고 점수!':'작업 끝!'}</h3><div class="res"><div>점수<b>${F.score}</b></div><div>정확도<b>${acc}%</b></div><div>최고<b>${Math.max(best,F.score)}</b></div></div><div class="row"><button class="btn y" id="fAgain">다시 하기</button><button class="btn g" data-go="home">처음 화면</button></div>`,'var(--yel)');
+  $('#fAgain').onclick=fStart;
+  $('#fPanel').innerHTML=F.missed.length?`<h3 style="margin-top:18px;font-size:22px">다시 볼 카드</h3><ul class="miss">${F.missed.map(d=>`<li class="${d.k}">${why(d)}</li>`).join('')}</ul>`:'<p style="margin-top:16px;font-weight:700">하나도 틀리지 않았어요. 완벽한 분류였어요!</p>';
+}
+document.querySelectorAll('.bin').forEach(b=>b.onclick=()=>sortTo(b.dataset.b));
+addEventListener('keydown',e=>{if(cur!=='factory')return;const k={'1':'w','2':'m','3':'p'}[e.key];if(k){e.preventDefault();sortTo(k)}});
+
+/* ---------- 안전 가공 숨은그림찾기 ---------- */
+const HZ=[
+ {id:'gloves',n:'면장갑을 끼고 전동 드릴 작업',b:[60,335,205,180],e:'전동 드릴은 면장갑 대신 반드시 안전 장갑을 끼고 작업해요.',p:'183'},
+ {id:'gluegun',n:'예열 중인 글루 건 노즐 만지기',b:[266,335,134,180],e:'글루 건 노즐은 매우 뜨거워요. 예열하는 동안 만지지 않고, 사용 후 완전히 식은 뒤 정리해요.',p:'183'},
+ {id:'prank',n:'친구에게 드릴을 겨누며 장난치기',b:[470,420,380,280],e:'드릴 방향을 다른 사람이나 손으로 향하지 않아요. 실습 중에는 장난치지 않고 작업에 집중해요.',p:'183'},
+ {id:'saw',n:'재료를 고정하지 않고 톱날 쪽에 손 두기',b:[795,350,205,185],e:'재료를 안정적으로 고정하고, 재료를 잡은 손이 톱날 쪽에 있지 않게 해요.',p:'183'},
+ {id:'aisle',n:'통로에 재료와 공구 방치',b:[300,665,270,95],e:'작업대와 통로에 공구, 재료 등을 방치하지 않아요.',p:'183'},
+ {id:'glue',n:'뚜껑을 열어 둔 채 쓰러진 접착제',b:[20,600,230,160],e:'접착제는 사용한 후 주입구를 밀봉하여 안전한 곳에 보관해요.',p:'183'},
+ {id:'heater',n:'난로(화기) 옆에 둔 스프레이 접착제',b:[870,600,230,160],e:'접착제는 환기가 잘되는 곳에서 쓰고, 화기 근처를 피해요.',p:'183'}];
+const DC=[
+ {b:[36,52,338,208],e:'공구가 제자리에 잘 정리되어 있어요. 공구는 사용 후 제자리에 둬요.'},
+ {b:[466,42,308,206],e:'창문을 열어 환기하고 있어요. 안전한 모습이에요.'},
+ {b:[398,262,56,160],e:'소화기예요. 소화기 사용법을 익히고 위치를 알아 두는 것도 안전 수칙이에요.'},
+ {b:[1000,340,200,190],e:'보안경과 안전 장갑을 쓰고 클램프로 재료를 고정했어요. 아주 안전한 모습이에요!'}];
+const shade=(h,k)=>{k=k||.78;const n=parseInt(h.slice(1),16);return `rgb(${Math.round((n>>16)*k)},${Math.round((n>>8&255)*k)},${Math.round((n&255)*k)})`};
+function person(o){
+  const {x,y}=o,sk=o.sk||'#f3c9a4',skd='#d9a27c',sh=o.sh,sd=shade(sh),pa=o.pa||'#2f3a52',hr=o.hr||'#2a1f17',d=o.dir||0,hy=y-214,ex=d*5;
+  let s=`<ellipse cx="${x}" cy="${y}" rx="46" ry="8" fill="#000" opacity=".16"/>`;
+  s+=`<path d="M${x-21} ${y-92}h18l-2 82h-15z" fill="${pa}"/><path d="M${x+3} ${y-92}h18l-1 82h-15z" fill="${shade(pa,.82)}"/>`;
+  s+=`<path d="M${x-27} ${y-12}h22q9 0 9 8v4h-31z" fill="#2b2622"/><path d="M${x+1} ${y-12}h22q9 0 9 8v4h-31z" fill="#2b2622"/><path d="M${x-27} ${y-1}h31M${x+1} ${y-1}h31" stroke="#e9e4da" stroke-width="2"/>`;
+  s+=`<path d="M${x-31} ${y-148}q0-30 31-30q31 0 31 30v58q0 10-10 10h-42q-10 0-10-10z" fill="${sh}"/>`;
+  s+=`<path d="M${x+8} ${y-177}q23 4 23 29v58q0 10-10 10h-13z" fill="#000" opacity=".1"/><path d="M${x-30} ${y-90}h60" stroke="${sd}" stroke-width="5"/>`;
+  if(o.ap)s+=`<path d="M${x-22} ${y-160}h44v76q-22 8-44 0z" fill="${o.ap}"/><path d="M${x-22} ${y-160}l9-18M${x+22} ${y-160}l-9-18" stroke="${o.ap}" stroke-width="4"/><rect x="${x-12}" y="${y-128}" width="24" height="16" rx="3" fill="none" stroke="${shade(o.ap,.65)}" stroke-width="2"/>`;
+  else s+=`<rect x="${x+9}" y="${y-160}" width="15" height="6" rx="2" fill="#fff" opacity=".85"/>`;
+  s+=`<path d="M${x-13} ${y-178}l13 16l13-16z" fill="#fff" stroke="${sd}" stroke-width="2"/>`;
+  s+=`<rect x="${x-8}" y="${y-196}" width="16" height="22" rx="5" fill="${skd}"/>`;
+  if(o.hs==='long')s+=`<path d="M${x-31} ${hy-4}q0-38 31-38q31 0 31 38v46q-8 6-15 0v-36h-32v36q-7 6-15 0z" fill="${hr}"/>`;
+  s+=`<circle cx="${x-26}" cy="${hy+3}" r="6" fill="${skd}"/><circle cx="${x+26}" cy="${hy+3}" r="6" fill="${skd}"/><ellipse cx="${x}" cy="${hy}" rx="26" ry="28" fill="${sk}"/>`;
+  s+=o.hs==='long'?`<path d="M${x-27} ${hy-1}q2-31 27-31q25 0 27 31q-12-17-27-14q-15-3-27 14z" fill="${hr}"/>`:`<path d="M${x-28} ${hy+4}q-4-37 28-37q32 0 28 37q-4-13-10-17q-14 6-34 0q-6 6-12 17z" fill="${hr}"/>`;
+  const up=o.face==='scared'?-6:-3;
+  s+=`<path d="M${x-15+ex} ${hy-11}q5 ${up} 11 1M${x+4+ex} ${hy-10}q6 ${up} 11 -1" stroke="${hr}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  if(o.face==='laugh')s+=`<path d="M${x-13+ex} ${hy+1}q4-6 8 0M${x+5+ex} ${hy+1}q4-6 8 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  else{const ry=o.face==='scared'?4.6:3.8;s+=`<ellipse cx="${x-9+ex}" cy="${hy}" rx="3.3" ry="${ry}" fill="#222"/><ellipse cx="${x+9+ex}" cy="${hy}" rx="3.3" ry="${ry}" fill="#222"/><circle cx="${x-8+ex}" cy="${hy-1.6}" r="1.2" fill="#fff"/><circle cx="${x+10+ex}" cy="${hy-1.6}" r="1.2" fill="#fff"/>`}
+  s+=`<path d="M${x+ex*1.3} ${hy+3}q3 5-1 7" stroke="${skd}" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="${x-15}" cy="${hy+9}" r="4.5" fill="#f19a9a" opacity=".45"/><circle cx="${x+15}" cy="${hy+9}" r="4.5" fill="#f19a9a" opacity=".45"/>`;
+  const my=hy+15;
+  if(o.face==='laugh')s+=`<path d="M${x-10+ex} ${my-2}q10 14 20 0z" fill="#8a2f26"/><path d="M${x-4+ex} ${my+5}q4-3 8 0" stroke="#e9787a" stroke-width="3" fill="none"/>`;
+  else if(o.face==='scared')s+=`<ellipse cx="${x+ex}" cy="${my+2}" rx="5" ry="7" fill="#8a2f26"/><path d="M${x+25} ${hy-20}q5 8 0 11q-5-3 0-11z" fill="#8fd3f4"/>`;
+  else if(o.face==='ouch')s+=`<path d="M${x-9+ex} ${my}l4.5-3l4.5 3l4.5-3l4.5 3" stroke="#8a2f26" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M${x-36} ${hy-22}l-8-6M${x-38} ${hy-10}l-10 0" stroke="#e3342f" stroke-width="3" stroke-linecap="round"/>`;
+  else s+=`<path d="M${x-6+ex} ${my-1}q6 5 12 0" stroke="#8a2f26" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  if(o.gog)s+=`<path d="M${x-30} ${hy-3}h60" stroke="#24303b" stroke-width="5"/><rect x="${x-22+ex}" y="${hy-11}" width="44" height="18" rx="8" fill="#a9ddf3" stroke="#2a6f8f" stroke-width="3" opacity=".9"/><path d="M${x-14+ex} ${hy-6}l8 0" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`;
+  let h='';
+  [[x-25,y-166,...o.la],[x+25,y-166,...o.ra]].forEach(([sx,sy,ax,ay,hx,hy2])=>{
+    s+=`<path d="M${sx} ${sy}L${ax} ${ay}L${hx} ${hy2}" stroke="${sh}" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M${sx} ${sy}L${ax} ${ay}" stroke="#000" stroke-width="5" opacity=".08" stroke-linecap="round"/>`;
+    if(o.gl==='cotton')h+=`<circle cx="${hx}" cy="${hy2}" r="11.5" fill="#f7f6ef" stroke="#b0ada3" stroke-width="2"/>${[[-4,-3],[3,-4],[-2,4],[4,3]].map(([a,b])=>`<circle cx="${hx+a}" cy="${hy2+b}" r="1.5" fill="#b0ada3"/>`).join('')}`;
+    else if(o.gl==='safe')h+=`<circle cx="${hx}" cy="${hy2}" r="11.5" fill="#ff8a1f" stroke="#b85a06" stroke-width="2"/><path d="M${hx-6} ${hy2-2}h12M${hx-6} ${hy2+3}h12" stroke="#c4600a" stroke-width="2"/>`;
+    else h+=`<circle cx="${hx}" cy="${hy2}" r="9" fill="${sk}" stroke="${skd}" stroke-width="1.5"/><circle cx="${hx+4}" cy="${hy2-6}" r="4" fill="${sk}" stroke="${skd}" stroke-width="1.2"/>`});
+  return [s,h];
+}
+const bench=(x,y,w)=>`<ellipse cx="${x+w/2}" cy="${y+176}" rx="${w/2+24}" ry="12" fill="#000" opacity=".15"/>
+<rect x="${x+24}" y="${y-30}" width="18" height="182" fill="#5e3b1c"/><rect x="${x+w-42}" y="${y-30}" width="18" height="182" fill="#5e3b1c"/>
+<rect x="${x+10}" y="${y+110}" width="${w-20}" height="14" fill="#8d5d2f"/><path d="M${x+10} ${y+111}h${w-20}" stroke="#b07b45" stroke-width="2"/>
+<rect x="${x+4}" y="${y+18}" width="24" height="158" fill="#7e5129"/><rect x="${x+w-28}" y="${y+18}" width="24" height="158" fill="#7e5129"/><path d="M${x+7} ${y+20}v154M${x+w-25} ${y+20}v154" stroke="#a6713d" stroke-width="3"/>
+<path d="M${x-8} ${y}L${x+w+8} ${y}L${x+w-6} ${y-36}L${x+6} ${y-36}z" fill="#d9a265"/>
+${[9,19,28].map(k=>`<path d="M${x+6} ${y-k}q${w/4} -5 ${w/2} 0t${w/2-12} 0" stroke="#c48a4d" stroke-width="1.6" fill="none"/>`).join('')}
+<rect x="${x-8}" y="${y}" width="${w+16}" height="22" fill="#a86f38"/><path d="M${x-8} ${y+1}h${w+16}" stroke="#ecc08a" stroke-width="2"/><path d="M${x-8} ${y+21}h${w+16}" stroke="#6e4520" stroke-width="2"/>`;
+const drill=(x,y,a,k)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${k||1})">
+<path d="M-16 -40h70q10 0 10 10v12q0 10-10 10h-70q-6 0-6-8v-16q0-8 6-8z" fill="#f2b705" stroke="#8a6600" stroke-width="2"/>
+<path d="M-12 -38h62q6 0 8 4" stroke="#ffe38a" stroke-width="3" fill="none" stroke-linecap="round"/>
+<rect x="30" y="-40" width="10" height="32" fill="#2d2a26"/>${[0,6,12].map(i=>`<path d="M${-6+i} -34v12" stroke="#8a6600" stroke-width="2.5" stroke-linecap="round"/>`).join('')}
+<rect x="64" y="-35" width="10" height="22" rx="2" fill="#3a3631"/><path d="M74 -31h10l2 4v6l-2 4h-10z" fill="#6b655e"/><path d="M77 -31v14M81 -31v14" stroke="#3a3631" stroke-width="1.5"/>
+<path d="M86 -24h40" stroke="#b8c2cc" stroke-width="5"/>${[92,100,108,116].map(i=>`<path d="M${i} -27l5 6" stroke="#6f7b87" stroke-width="2"/>`).join('')}
+<path d="M-2 -8h26l-5 40h-24z" fill="#2d2a26"/>${[0,8,16,24].map(i=>`<path d="M0 ${i}h18" stroke="#46423d" stroke-width="2"/>`).join('')}
+<rect x="22" y="-6" width="8" height="13" rx="3" fill="#d8352a"/>
+<rect x="-14" y="32" width="46" height="17" rx="4" fill="#1f1d1a"/><rect x="20" y="37" width="7" height="4" rx="1" fill="#4cd964"/></g>`;
+const glueGun=(x,y,flip)=>`<g transform="translate(${x} ${y}) scale(${flip?-1:1} 1)">
+<rect x="-46" y="10" width="48" height="12" rx="5" fill="#f4f1e6" stroke="#c9c3b2" stroke-width="1.5" opacity=".95"/>
+<path d="M0 0h72q10 0 12 10l14 6l-14 6q-2 10-12 10h-72q-8 0-8-16q0-16 8-16z" fill="#2f7fd0"/><path d="M4 4h64" stroke="#7fb6ea" stroke-width="3" stroke-linecap="round"/>
+<path d="M14 30l-5 34q0 6 8 6h12q6 0 6-6l2-34z" fill="#245f9c"/><path d="M38 32q8 6 4 16" stroke="#1d4a78" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M98 12l16 4l-16 4z" fill="#c9a227" stroke="#8c6f12" stroke-width="1.5"/><path d="M22 70q-6 30 30 34" stroke="#222" stroke-width="3" fill="none"/></g>`;
+const saw=(x,y,a,k)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${k||1})">
+<path d="M0 -12L150 -12L150 6L0 10z" fill="#d5dce3" stroke="#7d8894" stroke-width="1.5"/><path d="M6 -6L146 -6" stroke="#f4f7fa" stroke-width="2"/>
+<rect x="0" y="-19" width="152" height="9" rx="2" fill="#5c6773"/>
+<path d="M0 10${Array.from({length:15},()=>`l5 6l5 -6`).join('')}" fill="#c3ccd5" stroke="#7d8894" stroke-width="1.5"/>
+<rect x="-4" y="-17" width="7" height="30" rx="2" fill="#c9a227"/><path d="M-50 -10q0-6 6-6h40v28h-40q-6 0-6-6z" fill="#a8672e"/><path d="M-44 -6h36M-46 2h38" stroke="#7a4417" stroke-width="1.5" opacity=".7"/></g>`;
+const cclamp=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k||1})"><path d="M0 0h34v10h-24v52h24v10h-34z" fill="#2f6fb0"/><path d="M4 4h4v62h-4" fill="#5a95d1"/><path d="M28 62v-30" stroke="#8d98a4" stroke-width="5"/><rect x="20" y="66" width="18" height="6" rx="2" fill="#59636e"/><path d="M29 72v12" stroke="#59636e" stroke-width="4"/><path d="M18 84h22" stroke="#59636e" stroke-width="5" stroke-linecap="round"/></g>`;
+const hammer=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="0" y="-5" width="86" height="11" rx="5" fill="#b8763a"/><path d="M4 -2h76" stroke="#d9a06a" stroke-width="2"/><rect x="0" y="-5" width="24" height="11" rx="4" fill="#2d2a26"/><path d="M80 -18h16v36h-16z" fill="#6f7b87"/><path d="M96 -14h10v10h-10z" fill="#55606b"/><path d="M80 18q-8 6-14 14" stroke="#55606b" stroke-width="6" fill="none"/></g>`;
+const plank=(x,y,w,a,c)=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="0" y="0" width="${w}" height="20" rx="2" fill="${c}"/><rect x="0" y="16" width="${w}" height="6" fill="#000" opacity=".15"/><path d="M8 6q${w/3} -4 ${w/2} 2t${w/2-16} -2M14 12q${w/4} 3 ${w/2} 0" stroke="#000" stroke-width="1.3" fill="none" opacity=".22"/><ellipse cx="${w*.6}" cy="9" rx="7" ry="3" fill="none" stroke="#000" stroke-width="1.2" opacity=".25"/></g>`;
+function sceneSVG(){
+  const P1=person({x:150,y:590,sh:'#3d7cc9',gl:'cotton',la:[128,462,170,452],ra:[205,438,190,410],dir:1});
+  const P5=person({x:345,y:590,sh:'#7b5ea7',hs:'long',hr:'#4a2e1a',la:[302,456,292,447],ra:[392,456,372,442],dir:-1,face:'ouch'});
+  const P2=person({x:560,y:690,sh:'#e0544a',la:[560,566,598,550],ra:[606,560,610,544],dir:1,face:'laugh'});
+  const P3=person({x:770,y:690,sh:'#2f9e8f',hs:'long',hr:'#5a3a1c',la:[716,502,726,454],ra:[826,502,812,454],dir:-1,face:'scared'});
+  const P4=person({x:880,y:600,sh:'#f08a24',hr:'#1b1b1b',la:[838,470,828,452],ra:[924,474,938,470],dir:1});
+  const P7=person({x:1080,y:600,sh:'#3d7cc9',gl:'safe',gog:true,ap:'#6b4a2f',la:[1040,460,1046,470],ra:[1150,424,1180,384],dir:1});
+  const floorX=Array.from({length:16},(_,i)=>{const b=-500+i*150,t=(420+220)/(760+220);return `<path d="M${600+(b-600)*t} 420L${b} 760" stroke="#b88a57" stroke-width="2"/>`}).join('');
+  return `<svg viewBox="0 0 1200 760" xmlns="http://www.w3.org/2000/svg" id="hsvg" role="img" aria-label="재료 가공 실습실 그림">
+  <defs><linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6ecdb"/><stop offset="1" stop-color="#e9dbc2"/></linearGradient>
+  <linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c99b66"/><stop offset="1" stop-color="#dcb07c"/></linearGradient>
+  <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ccbef"/><stop offset="1" stop-color="#dff2fb"/></linearGradient>
+  <linearGradient id="gRed" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f0473f"/><stop offset=".6" stop-color="#d8302a"/><stop offset="1" stop-color="#a8221d"/></linearGradient>
+  <linearGradient id="gCan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3f9d4d"/><stop offset=".35" stop-color="#7bd389"/><stop offset="1" stop-color="#2d7a38"/></linearGradient>
+  <radialGradient id="gGlow"><stop offset="0" stop-color="#ffb347" stop-opacity=".75"/><stop offset="1" stop-color="#ff7b1c" stop-opacity="0"/></radialGradient></defs>
+  <rect width="1200" height="420" fill="url(#gWall)"/>
+  <rect y="0" width="1200" height="16" fill="#d9cbb2"/>${[200,600,1000].map(c=>`<rect x="${c-110}" y="14" width="220" height="12" rx="4" fill="#fffbe9" stroke="#cbbf9f"/><path d="M${c-140} 26L${c-200} 120H${c+200}L${c+140} 26z" fill="#fff6c8" opacity=".25"/>`).join('')}
+  <rect y="330" width="1200" height="90" fill="#cfae84"/>${Array.from({length:30},(_,i)=>`<path d="M${i*40+20} 332v86" stroke="#b8956a" stroke-width="2"/>`).join('')}<rect y="326" width="1200" height="8" fill="#a77b4c"/>
+  <rect y="420" width="1200" height="340" fill="url(#gFloor)"/>${floorX}${[446,480,524,580,650,736].map(v=>`<path d="M0 ${v}H1200" stroke="#b88a57" stroke-width="1.6" opacity=".7"/>`).join('')}
+  <rect y="414" width="1200" height="10" fill="#8f6538"/>
+  <rect x="36" y="52" width="338" height="208" rx="8" fill="#8f6538"/><rect x="44" y="60" width="322" height="192" rx="4" fill="#c4935e"/><g fill="#9e7243">${Array.from({length:120},(_,i)=>`<circle cx="${56+(i%15)*21.5}" cy="${72+Math.floor(i/15)*23}" r="2.8"/>`).join('')}</g>
+  <g fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 4" opacity=".75"><rect x="56" y="74" width="196" height="42" rx="6"/><rect x="262" y="70" width="40" height="96" rx="6"/><rect x="312" y="70" width="44" height="96" rx="6"/><rect x="58" y="176" width="94" height="68" rx="6"/></g>
+  ${saw(104,98,0,.95)}${hammer(282,160,-90)}
+  <g transform="translate(334 84)" fill="none" stroke="#2f3a46" stroke-width="7" stroke-linecap="round"><path d="M-10 0q-6 40 4 70M10 0q6 40 -4 70"/><circle cx="0" cy="-2" r="6" fill="#59636e" stroke="none"/></g>
+  ${cclamp(76,182,.85)}<g transform="translate(110 184)"><rect x="0" y="0" width="12" height="38" rx="4" fill="#d8352a"/><path d="M6 38v24" stroke="#9aa5b1" stroke-width="4"/></g><g transform="translate(130 184)"><rect x="0" y="0" width="12" height="38" rx="4" fill="#f2b705"/><path d="M6 38v24" stroke="#9aa5b1" stroke-width="4"/></g>
+  <rect x="186" y="186" width="160" height="52" rx="6" fill="#fff8e1" stroke="#1d1a16" stroke-width="3"/><text x="266" y="220" text-anchor="middle" font-size="22" font-weight="800" fill="#1d1a16" font-family="Noto Sans KR,sans-serif">공구 보관</text>
+  <rect x="466" y="42" width="308" height="198" rx="6" fill="#7a5532"/><rect x="480" y="56" width="280" height="170" fill="url(#gSky)"/>
+  <ellipse cx="560" cy="96" rx="34" ry="12" fill="#fff" opacity=".9"/><ellipse cx="586" cy="88" rx="22" ry="12" fill="#fff" opacity=".9"/><ellipse cx="700" cy="120" rx="28" ry="9" fill="#fff" opacity=".8"/>
+  <path d="M480 196q70-34 150-12t130-6v48H480z" fill="#9cc98a"/><path d="M480 210q90-20 280 4v12H480z" fill="#7fb36e"/><rect x="694" y="150" width="8" height="40" fill="#7a5532"/><circle cx="698" cy="146" r="24" fill="#5f9c55"/>
+  <rect x="616" y="56" width="148" height="170" fill="#fff" opacity=".22"/><path d="M616 56v170M620 56v170" stroke="#7a5532" stroke-width="5"/><path d="M640 70l40 60" stroke="#fff" stroke-width="3" opacity=".6"/>
+  <rect x="456" y="236" width="328" height="12" rx="3" fill="#a87645"/>
+  <rect x="826" y="64" width="178" height="124" rx="8" fill="#f5b700" stroke="#1d1a16" stroke-width="4"/><rect x="840" y="78" width="150" height="96" rx="4" fill="#fff"/>
+  <g transform="translate(915 108)"><path d="M-40 0h80" stroke="#24303b" stroke-width="5"/><rect x="-30" y="-12" width="60" height="22" rx="10" fill="#a9ddf3" stroke="#2a6f8f" stroke-width="3"/><path d="M0 -12v22" stroke="#2a6f8f" stroke-width="3"/></g>
+  <text x="915" y="160" text-anchor="middle" font-size="22" font-weight="800" fill="#1d1a16" font-family="Noto Sans KR,sans-serif">보안경 착용</text>
+  <circle cx="1100" cy="120" r="40" fill="#fff" stroke="#3a3631" stroke-width="7"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<path d="M${1100+Math.cos(a)*30} ${120+Math.sin(a)*30}L${1100+Math.cos(a)*35} ${120+Math.sin(a)*35}" stroke="#3a3631" stroke-width="3"/>`}).join('')}<path d="M1100 120v-24M1100 120l16 8" stroke="#3a3631" stroke-width="4" stroke-linecap="round"/>
+  <g transform="translate(408 282)"><rect x="4" y="-10" width="12" height="16" fill="#333"/><rect x="-6" y="4" width="40" height="8" rx="3" fill="#59636e"/><rect x="-6" y="12" width="44" height="118" rx="18" fill="url(#gRed)"/><rect x="-6" y="48" width="44" height="32" fill="#fff"/><text x="16" y="69" text-anchor="middle" font-size="14" font-weight="800" fill="#d8302a" font-family="Noto Sans KR,sans-serif">소화기</text><circle cx="16" cy="30" r="7" fill="#fff" stroke="#333" stroke-width="2"/><path d="M16 30l3-4" stroke="#1d7f46" stroke-width="2"/><path d="M30 0q26 10 14 70" stroke="#222" stroke-width="6" fill="none"/><rect x="-10" y="-2" width="30" height="8" rx="3" fill="#222"/></g>
+  ${P1[0]}${P5[0]}${bench(40,490,390)}
+  <rect x="78" y="468" width="160" height="12" fill="#e3b47c"/><path d="M80 470h150" stroke="#c48a4d" stroke-width="1.5"/>
+  ${drill(162,442,0,.9)}
+  <rect x="236" y="430" width="44" height="34" rx="4" fill="#59636e"/><rect x="250" y="372" width="16" height="78" fill="#e3b47c" stroke="#b88550" stroke-width="1.5"/><rect x="232" y="438" width="52" height="10" fill="#6f7b87"/><path d="M284 443h24" stroke="#59636e" stroke-width="5" stroke-linecap="round"/>
+  <g transform="rotate(-8 170 470)"><rect x="300" y="472" width="60" height="9" rx="4" fill="#f4f1e6" stroke="#c9c3b2"/></g>
+  ${glueGun(402,432,true)}
+  <g stroke="#ff6a00" stroke-width="3" fill="none" stroke-linecap="round"><path d="M282 434q6-8 0-16t0-16"/><path d="M270 438q6-8 0-16t0-16"/></g>
+  ${P1[1]}${P5[1]}
+  ${P4[0]}${P7[0]}${bench(790,500,380)}
+  ${plank(816,470,190,0,'#e3b47c')}${saw(850,452,14,.95)}
+  ${plank(1020,470,166,0,'#d9a668')}${cclamp(1104,456,.7)}${saw(1184,402,90,.8)}
+  <path d="M1176 488v20" stroke="#8a5a2b" stroke-width="2" stroke-dasharray="3 3"/>
+  ${P4[1]}${P7[1]}
+  ${P2[0]}${P3[0]}${drill(594,534,0)}${P2[1]}${P3[1]}
+  <g transform="translate(36 660)"><ellipse cx="96" cy="100" rx="100" ry="8" fill="#000" opacity=".14"/><rect x="0" y="0" width="190" height="16" rx="3" fill="#9aa5b1"/><path d="M2 2h186" stroke="#d3dae1" stroke-width="2"/><rect x="12" y="16" width="10" height="80" fill="#59636e"/><rect x="168" y="16" width="10" height="80" fill="#59636e"/><rect x="12" y="62" width="166" height="8" fill="#6f7b87"/>
+   <path d="M76 -2q30-10 70-4q20 4 34 0q4 6-6 8q-60 6-98-4z" fill="#f7f4e4" stroke="#ddd6bc" stroke-width="1.5"/><ellipse cx="128" cy="-6" rx="10" ry="2" fill="#fff"/>
+   <g transform="rotate(-82 66 -16)"><rect x="40" y="-34" width="38" height="58" rx="9" fill="#fff" stroke="#9c9688" stroke-width="2"/><rect x="44" y="-16" width="30" height="24" fill="#f5b700"/><text x="59" y="0" text-anchor="middle" font-size="9" font-weight="800" fill="#1d1a16" font-family="Noto Sans KR,sans-serif">목공용</text><path d="M50 -34l4-12h10l4 12z" fill="#f0ece0" stroke="#9c9688" stroke-width="2"/></g>
+   <g transform="translate(22 -10) rotate(20)"><path d="M0 0h18l-4-14h-10z" fill="#e0544a"/><rect x="-2" y="0" width="22" height="6" rx="2" fill="#b83a32"/></g></g>
+  <g><ellipse cx="430" cy="752" rx="140" ry="9" fill="#000" opacity=".15"/>${plank(316,712,214,-5,'#e3b47c')}${plank(352,724,196,6,'#c98c4e')}${hammer(420,702,24)}${[[370,742],[392,746],[540,700]].map(([a,b])=>`<path d="M${a} ${b}l12 -4" stroke="#6f7b87" stroke-width="4" stroke-linecap="round"/>`).join('')}</g>
+  <ellipse cx="960" cy="690" rx="120" ry="70" fill="url(#gGlow)"/>
+  <g transform="translate(900 628)"><ellipse cx="60" cy="122" rx="74" ry="8" fill="#000" opacity=".16"/><rect x="0" y="0" width="120" height="108" rx="14" fill="#ebe6dc" stroke="#9a948a" stroke-width="3"/><rect x="12" y="14" width="96" height="70" rx="6" fill="#3a302a"/>${[0,1,2].map(i=>`<rect x="20" y="${22+i*20}" width="80" height="9" rx="4.5" fill="#ff7b1c"/><rect x="24" y="${23+i*20}" width="60" height="3" rx="1.5" fill="#ffd08a"/>`).join('')}${Array.from({length:9},(_,i)=>`<path d="M${20+i*10} 14v70" stroke="#c9c3b6" stroke-width="2"/>`).join('')}<circle cx="96" cy="96" r="5" fill="#d8352a"/><rect x="16" y="108" width="20" height="10" rx="3" fill="#6d665c"/><rect x="84" y="108" width="20" height="10" rx="3" fill="#6d665c"/></g>
+  <g stroke="#ff7b1c" stroke-width="3" fill="none" opacity=".85" stroke-linecap="round"><path d="M1030 676q8-10 0-20t0-20"/><path d="M1016 664q8-10 0-20"/></g>
+  <g transform="translate(1040 650)"><ellipse cx="20" cy="100" rx="26" ry="5" fill="#000" opacity=".16"/><rect x="0" y="6" width="40" height="94" rx="7" fill="url(#gCan)"/><path d="M4 6q16-14 32 0" fill="#2d7a38"/><rect x="13" y="-10" width="14" height="10" rx="2" fill="#33302c"/><rect x="24" y="-8" width="10" height="5" fill="#33302c"/><rect x="0" y="34" width="40" height="40" fill="#fff"/><text x="20" y="50" text-anchor="middle" font-size="10" font-weight="800" fill="#1d1a16" font-family="Noto Sans KR,sans-serif">스프레이</text><text x="20" y="65" text-anchor="middle" font-size="10" font-weight="800" fill="#1d1a16" font-family="Noto Sans KR,sans-serif">접착제</text><path d="M20 78l6 10h-12z" fill="#f5b700" stroke="#1d1a16" stroke-width="1.2"/></g>
+  <g id="marks"></g>
+  ${HZ.map((h,i)=>`<rect class="hit" data-h="${i}" x="${h.b[0]}" y="${h.b[1]}" width="${h.b[2]}" height="${h.b[3]}" fill="transparent"/>`).join('')}
+  ${DC.map((d,i)=>`<rect class="hit" data-d="${i}" x="${d.b[0]}" y="${d.b[1]}" width="${d.b[2]}" height="${d.b[3]}" fill="transparent"/>`).join('')}
+  </svg>`;
+}
+let H={found:[],miss:0,hints:3,t0:0,el:0,on:false,done:false};
+let hTimer=null,tT=null;
+$('#sc').innerHTML=sceneSVG();
+function hEnter(){if(!H.on&&!H.done){H.t0=performance.now()-H.el*1000;H.on=true}hRender();clearInterval(hTimer);hTimer=setInterval(hTick,500)}
+function hPause(){if(H.on){H.el=(performance.now()-H.t0)/1000;H.on=false}clearInterval(hTimer)}
+function hTick(){if(H.on)H.el=(performance.now()-H.t0)/1000;$('#hTime').textContent=fmt(H.el)}
+function hReset(){H={found:[],miss:0,hints:3,t0:performance.now(),el:0,on:true,done:false};$('#toast').classList.remove('on');hRender()}
+function ctr(b){return [b[0]+b[2]/2,b[1]+b[3]/2]}
+function hRender(){
+  $('#hCount').textContent=H.found.length;$('#hMiss').textContent=H.miss;$('#hHint').textContent=`힌트 (${H.hints})`;$('#hHint').disabled=!H.hints||H.done;hTick();
+  $('#hList').innerHTML=HZ.map((h,i)=>{const k=H.found.indexOf(i);return k>=0?`<li class="f"><div><span>${h.n}</span><em>${h.e} (교과서 ${h.p}쪽)</em></div></li>`:`<li><span>아직 찾지 못한 위험</span></li>`}).join('');
+  $('#marks').innerHTML=H.found.map((i,n)=>{const h=HZ[i],[cx,cy]=ctr(h.b),r=Math.max(h.b[2],h.b[3])*0.55;return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e3342f" stroke-width="7"/><circle cx="${cx+r*0.7}" cy="${cy-r*0.7}" r="20" fill="#e3342f"/><text x="${cx+r*0.7}" y="${cy-r*0.7+7}" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" font-family="Noto Sans KR,sans-serif">${n+1}</text>`}).join('');
+  if(H.done){const best=store.get('hbest',0);$('#hDone').innerHTML=`<div class="fb ok" style="margin-top:14px">7가지를 모두 찾았어요! 걸린 시간 ${fmt(H.el)}, 헛터치 ${H.miss}번.<p>이 기기 최고 기록: ${fmt(best)}</p></div>`}else $('#hDone').innerHTML='';
+}
+function toast(html,bad){const t=$('#toast');t.innerHTML=html;t.classList.toggle('no',!!bad);t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),4200)}
+$('#sc').addEventListener('click',e=>{
+  if(H.done)return;
+  const r=e.target.closest('.hit');
+  if(r&&r.dataset.h!==undefined){const i=+r.dataset.h;if(H.found.includes(i))return;H.found.push(i);const h=HZ[i];toast(`<b>${H.found.length}. ${h.n}</b><br>${h.e} (교과서 ${h.p}쪽)`);
+    if(H.found.length===HZ.length){H.el=(performance.now()-H.t0)/1000;H.on=false;H.done=true;const b=store.get('hbest',0);if(!b||H.el<b)store.set('hbest',H.el)}
+    hRender();return}
+  H.miss++;
+  if(r&&r.dataset.d!==undefined)toast(`<b>여기는 안전해요.</b> ${DC[+r.dataset.d].e}`,true);else toast('여기에는 위험한 행동이 없어요. 사람들의 손과 공구, 바닥을 잘 살펴보세요.',true);
+  hRender();
+});
+$('#hHint').onclick=()=>{if(!H.hints||H.done)return;const i=HZ.findIndex((_,k)=>!H.found.includes(k));if(i<0)return;H.hints--;const h=HZ[i],[cx,cy]=ctr(h.b);
+  const g=document.createElementNS('http://www.w3.org/2000/svg','circle');g.setAttribute('cx',cx);g.setAttribute('cy',cy);g.setAttribute('r',Math.max(h.b[2],h.b[3])*0.7);g.setAttribute('fill','none');g.setAttribute('stroke','#f5b700');g.setAttribute('stroke-width','9');g.setAttribute('stroke-dasharray','18 12');g.setAttribute('class','pulse');g.style.pointerEvents='none';$('#hsvg').appendChild(g);setTimeout(()=>g.remove(),3000);
+  const sc=$('#sc');if(sc.scrollWidth>sc.clientWidth)sc.scrollTo({left:cx/1200*sc.scrollWidth-sc.clientWidth/2,behavior:'smooth'});hRender()};
+$('#hReset').onclick=hReset;
+
+show(location.hash.slice(1)||'home');
+}
+</script>
+</body>
+</html>
